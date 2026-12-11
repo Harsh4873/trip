@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cut">
+<title>Trip roadbook · Documentation</title>
+<meta name="description" content="Private, PIN-gated trip notes: a day-by-day schedule grid with food, attractions and events, every fact tied to a source.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,nofollow">
+<style>
+/* harsh.bet docs kit v1. One self-contained page per app; edit --accent per app. */
+:root{
+  --accent:#5c4a3c;--accent-ink:var(--accent);
+  --bg:#f7f7f5;--panel:#ffffff;--panel-2:#f1f1ee;--ink:#17181b;--ink-2:#4a4d55;--ink-3:#7a7e88;
+  --line:#e3e3df;--code:#f3f2ee;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
+  --soft:color-mix(in oklab,var(--accent) 12%,transparent);
+  --soft-2:color-mix(in oklab,var(--accent) 22%,transparent);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){:root{--accent-ink:color-mix(in oklab,var(--accent) 50%,#fff);
+  --bg:#0e0f12;--panel:#16181d;--panel-2:#1c1f25;--ink:#eceef2;--ink-2:#b7bcc6;--ink-3:#868c98;
+  --line:#272b33;--code:#1b1e24;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:hidden}
+a{color:var(--accent-ink);text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:9;background:var(--panel);padding:8px 12px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:5;backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);
+  background:color-mix(in oklab,var(--bg) 82%,transparent);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;color:var(--ink);text-decoration:none;min-width:0}
+.dot{width:22px;height:22px;border-radius:7px;background:var(--accent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);flex:none}
+.brand small{color:var(--ink-3);font-weight:500}
+.bar .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:550;white-space:nowrap}
+.btn:hover{border-color:var(--accent-ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent-ink);color:#fff}
+
+/* hero */
+.hero{max-width:1180px;margin:0 auto;padding:44px 20px 8px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent-ink);background:var(--soft);padding:7px 10px;border-radius:999px}
+.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.05;letter-spacing:-.02em;margin:16px 0 10px}
+.hero p.lede{font-size:clamp(17px,2.2vw,20px);color:var(--ink-2);max-width:760px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink-2)}
+
+/* layout */
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 80px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+nav.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:14px}
+nav.toc b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-bottom:8px}
+nav.toc a{display:block;padding:6px 10px;border-left:2px solid var(--line);color:var(--ink-2);text-decoration:none}
+nav.toc a.on{color:var(--ink);border-left-color:var(--accent-ink);background:var(--soft);border-radius:0 8px 8px 0}
+nav.toc details summary{display:none}
+main{min-width:0}
+section{scroll-margin-top:80px;padding-top:8px;margin-bottom:56px}
+h2{font-size:clamp(24px,3.2vw,30px);letter-spacing:-.01em;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+h2 .n{font:600 13px/1 var(--mono);color:var(--accent-ink);background:var(--soft);padding:6px 8px;border-radius:8px}
+h3{font-size:19px;margin:28px 0 8px}
+h4{font-size:15px;margin:18px 0 6px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.sub{color:var(--ink-2);margin:0 0 18px}
+p,li{color:var(--ink)}
+ul,ol{padding-left:22px}
+li+li{margin-top:4px}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+
+/* cards */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;box-shadow:var(--shadow)}
+.card h4{margin:0 0 6px;text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink)}
+.card p{margin:0;color:var(--ink-2);font-size:15px}
+.card .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--accent-ink);margin-bottom:10px;font-size:18px}
+.stat{font:700 clamp(24px,3vw,30px)/1.1 var(--sans);letter-spacing:-.02em}
+.stat+small{color:var(--ink-3);font-size:13px}
+
+/* flow diagram */
+.flow{display:flex;align-items:stretch;gap:0;margin:20px 0;overflow-x:auto;padding-bottom:4px}
+.flow .step{flex:1 1 0;min-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;position:relative}
+.flow .step b{display:block;font-size:15px}
+.flow .step span{display:block;color:var(--ink-2);font-size:13.5px;margin-top:4px}
+.flow .step .k{font:600 11px/1 var(--mono);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;display:block}
+.flow .arrow{flex:0 0 28px;display:grid;place-items:center;color:var(--ink-3)}
+.flow .arrow::before{content:"→";font-size:20px}
+@media (max-width:760px){.flow{flex-direction:column}.flow .arrow{flex-basis:26px}.flow .arrow::before{content:"↓"}}
+
+/* callouts */
+.note{border:1px solid var(--soft-2);background:var(--soft);border-radius:var(--r);padding:14px 16px;margin:18px 0}
+.note.warn{border-color:color-mix(in oklab,#d97706 40%,transparent);background:color-mix(in oklab,#d97706 10%,transparent)}
+.note b:first-child{display:block;margin-bottom:2px}
+.note p{margin:4px 0 0}
+
+/* math */
+.eq{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:14px 0;overflow-x:auto}
+.eq math{font-size:1.15em}
+.eq .cap{display:block;font-size:13px;color:var(--ink-3);margin-top:8px}
+math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",serif}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);margin:16px 0;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);background:var(--panel-2)}
+tr:last-child td{border-bottom:0}
+td code,li code,p code{font:13.5px var(--mono);background:var(--code);padding:1px 5px;border-radius:5px;word-break:break-word}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font:13px/1.55 var(--mono)}
+
+/* key-value + tags */
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:14px 0}
+dl.kv dt{font-weight:600}
+dl.kv dd{margin:0;color:var(--ink-2)}
+@media (max-width:560px){dl.kv{grid-template-columns:1fr}dl.kv dd{margin-bottom:8px}}
+.tag{display:inline-block;font:600 12px/1 var(--sans);padding:5px 8px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink-2);margin:2px 4px 2px 0}
+.tag.a{background:var(--soft);border-color:var(--soft-2);color:var(--accent-ink)}
+
+/* numbered steps */
+ol.steps{list-style:none;padding:0;counter-reset:s;margin:16px 0}
+ol.steps>li{counter-increment:s;position:relative;padding:2px 0 14px 44px;margin:0}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--accent-ink);font:700 13px/28px var(--sans);text-align:center}
+ol.steps>li::after{content:"";position:absolute;left:13.5px;top:32px;bottom:2px;width:1px;background:var(--line)}
+ol.steps>li:last-child::after{display:none}
+
+/* faq */
+details.faq{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+details.faq summary{cursor:pointer;font-weight:600;list-style:none}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";float:right;color:var(--ink-3)}
+details.faq[open] summary::after{content:"–"}
+figure{margin:18px 0}
+figure svg{max-width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--ink-3);margin-top:6px}
+
+footer{border-top:1px solid var(--line);color:var(--ink-3);font-size:14px}
+footer .in{max-width:1180px;margin:0 auto;padding:24px 20px calc(32px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+
+/* phone */
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:12px;padding-top:12px}
+  nav.toc{position:static;max-height:none}
+  nav.toc details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  nav.toc details summary{display:block;cursor:pointer;font-weight:600}
+  nav.toc b{display:none}
+  nav.toc details[open] summary{margin-bottom:8px}
+  .hero{padding-top:28px}
+  .brand small{display:none}
+}
+@media print{.bar,nav.toc{display:none}.wrap{display:block}body{background:#fff}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="../"><span class="dot" aria-hidden="true"></span>Trip roadbook <small>Documentation</small></a>
+  <span class="sp"></span>
+  <a class="btn primary" href="../">Open Trip roadbook</a>
+</div></header>
+
+<div class="hero">
+  <span class="eyebrow">Documentation</span>
+  <h1>Trip roadbook</h1>
+  <p class="lede">Private, PIN-gated trip notes: a day-by-day schedule grid with food, attractions and events, every fact tied to a source.</p>
+  <div class="meta"><span class="chip">harsh.bet/trip</span><span class="chip">Updated December 11, 2026</span></div>
+</div>
+
+<div class="wrap">
+  <nav class="toc" aria-label="On this page"><details open><summary>Contents</summary><b>On this page</b>
+    <!-- TOC links are filled in by the script below from the section headings -->
+  </details></nav>
+  <main id="content">
+    <section id="overview">
+      <h2>Overview</h2>
+      <p class="sub">Trip roadbook is a private, PIN-gated set of trip notes for invited travelers. The public page is only a lock screen; the notes for a trip load after its PIN is entered.</p>
+      <div class="grid">
+        <div class="card"><div class="ico" aria-hidden="true">▦</div><h4>Schedule</h4><p>A calendar time grid per day, with weather, drive notes and stay notes.</p></div>
+        <div class="card"><div class="ico" aria-hidden="true">◍</div><h4>Food</h4><p>Ranked cards with dishes, questions to ask, hours and source links.</p></div>
+        <div class="card"><div class="ico" aria-hidden="true">⌖</div><h4>Attractions</h4><p>Places grouped by how far away they are, with drive times.</p></div>
+        <div class="card"><div class="ico" aria-hidden="true">✦</div><h4>Events</h4><p>Dated events with where, what and their sources.</p></div>
+      </div>
+    </section>
+
+    <section id="use">
+      <h2>How to use it</h2>
+      <div class="flow">
+        <div class="step"><span class="k">Lock screen</span><b>Enter the PIN</b><span>Four digits, shared with invited travelers</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">Load</span><b>Trip notes</b><span>Fetched as a separate bundle after unlock</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">Read</span><b>Tabs</b><span>Schedule, Food, Attractions, Events</span></div>
+      </div>
+      <ul>
+        <li>Each trip has its own PIN, and a PIN opens only that trip.</li>
+        <li>Once unlocked, the trip stays open in that browser tab until the tab is closed. A new tab asks again.</li>
+        <li>On a phone the schedule shows one day at a time. On a wide screen a toggle switches between one day and all days; the choice is remembered for the tab.</li>
+        <li>Tap a block in the schedule to open its details sheet, with the full note, any options, and sources.</li>
+        <li>The app can be added to a home screen; it has a web app manifest and icons.</li>
+      </ul>
+    </section>
+
+    <section id="how">
+      <h2>How it works</h2>
+      <dl class="kv">
+        <dt>Stack</dt><dd>Next.js 16 and React 19, exported as a static site with base path <code>/trip</code>.</dd>
+        <dt>Shell</dt><dd><code>app/PinGate.tsx</code> renders the lock screen. <code>app/TripPlanner.tsx</code> is loaded only after unlock, and it in turn imports the matching trip's content module.</dd>
+        <dt>Content</dt><dd>Each trip is one typed data module (<code>app/trip-types.ts</code>): days with timed items, food picks, events, drives, alerts, weather and photo credits. Nothing is fetched from an API at run time.</dd>
+        <dt>Photos</dt><dd>Reusable Wikimedia Commons images stored in the repo, each shown with its credit. Places without a legal photo are listed as gaps instead.</dd>
+      </dl>
+      <h3>Schedule grid</h3>
+      <p><code>app/CalendarGrid.tsx</code> draws an hour rail from 6 AM to 1 AM the next morning at 64 px per hour. Each item is placed by its start and end minutes:</p>
+      <div class="eq">
+        <math display="block"><mi>top</mi><mo>=</mo><mfrac><mrow><mi>start</mi><mo>−</mo><mn>360</mn></mrow><mn>60</mn></mfrac><mo>×</mo><mn>64</mn><mspace width="2em"/><mi>height</mi><mo>=</mo><mo>max</mo><mo>(</mo><mfrac><mrow><mi>end</mi><mo>−</mo><mi>start</mi></mrow><mn>60</mn></mfrac><mo>×</mo><mn>64</mn><mo>−</mo><mn>3</mn><mo>,</mo><mspace width="0.3em"/><mn>48</mn><mo>)</mo></math>
+        <span class="cap">Minutes from midnight, in pixels. Overlapping items are grouped and placed side by side in the first free column, up to a column limit.</span>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>Block kind</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag">Drive</span></td><td>Time on the road</td></tr>
+          <tr><td><span class="tag">Food</span></td><td>Meals</td></tr>
+          <tr><td><span class="tag">Out</span></td><td>Activities</td></tr>
+          <tr><td><span class="tag">Event</span></td><td>Dated events</td></tr>
+          <tr><td><span class="tag">Rest</span></td><td>Downtime</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Accuracy rules in the content</h3>
+      <ul>
+        <li>Hours, menus, prices and times are never invented. Every fact keeps its source link.</li>
+        <li>Anything not confirmed carries a visible <span class="tag a">UNVERIFIED</span> flag with the reason, and some items say to call ahead.</li>
+      </ul>
+    </section>
+
+    <section id="privacy">
+      <h2>PIN gate and privacy</h2>
+      <div class="note warn"><b>A privacy screen, not a vault</b><p>The PIN is checked in the browser; there is no server or account. It keeps the notes away from casual visitors and search engines. Do not put anything in the roadbook that would be harmful if seen by someone outside the trip.</p></div>
+      <ul>
+        <li>The lock screen's HTML contains no itinerary text; tests check the built page for that.</li>
+        <li>The unlock and the schedule view choice last only for the browser tab. Nothing is stored long-term.</li>
+        <li>Every page is marked <code>noindex, nofollow</code>, <code>robots.txt</code> disallows the whole site, and there is no sitemap.</li>
+        <li>The pages carry no personal name or personal contact details.</li>
+      </ul>
+    </section>
+
+    <section id="dev">
+      <h2>Deploy and development</h2>
+      <pre>npm ci
+npm test               # content and shell checks (node --test)
+npm run lint           # eslint
+npm run build:pages    # static export with basePath /trip -> out/
+npm run dev</pre>
+      <p>Pushes to main run the Pages workflow: install, test, lint, static build, check the exported lock screen, make sure no CNAME is in <code>out/</code>, then deploy to GitHub Pages. A separate CI workflow runs the same checks on pull requests. This page is <code>public/documentation/index.html</code>, which the export copies to <code>out/documentation/</code>.</p>
+    </section>
+  </main>
+</div>
+
+<footer><div class="in">
+  <span>Trip roadbook · harsh.bet</span>
+  <a href="../">Back to Trip roadbook</a>
+  <a href="https://github.com/Harsh4873/trip">Source on GitHub</a>
+</div></footer>
+
+<script>
+(function(){
+  var nav=document.querySelector('nav.toc details'),secs=[].slice.call(document.querySelectorAll('main section[id]'));
+  secs.forEach(function(s,i){
+    var h=s.querySelector('h2');if(!h)return;
+    if(!h.querySelector('.n')){var n=document.createElement('span');n.className='n';n.textContent=String(i+1).padStart(2,'0');h.prepend(n)}
+    var a=document.createElement('a');a.href='#'+s.id;a.textContent=h.textContent.replace(/^\d+/,'').trim();nav.appendChild(a);
+  });
+  if(matchMedia('(max-width:900px)').matches)nav.open=false;
+  nav.addEventListener('click',function(e){if(e.target.tagName==='A'&&matchMedia('(max-width:900px)').matches)nav.open=false});
+  var links=[].slice.call(nav.querySelectorAll('a'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-20% 0px -70% 0px'});
+    secs.forEach(function(s){io.observe(s)});
+  }
+})();
+</script>
+</body>
+</html>

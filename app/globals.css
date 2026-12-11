@@ -330,6 +330,15 @@ body.access-locked { overflow: hidden; }
 }
 .access-private-note svg { width: 15px; height: 15px; color: var(--accent); }
 
+.access-docs-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  text-underline-offset: 2px;
+}
+.access-docs-link:hover { color: var(--accent-strong); }
+
 .visually-hidden {
   position: absolute;
   width: 1px;

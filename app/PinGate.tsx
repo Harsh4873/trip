@@ -139,6 +139,10 @@ export default function PinGate() {
           <ShieldCheck aria-hidden="true" />
           <span>Protected access for invited travelers</span>
         </div>
+
+        <a className="access-docs-link" href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/documentation/`}>
+          How this roadbook works
+        </a>
       </section>
     </main>
   );
