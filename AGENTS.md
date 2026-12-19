@@ -1,16 +1,16 @@
 # Trip Roadbook Maintenance
 
-Trip is the owner's private, PIN-gated roadbook published at `https://harsh.bet/trip/` (base path `/trip/`).
+Trip is the owner's private, PIN-gated travel guide published at `https://harsh.bet/trip/` (base path `/trip/`).
 
 ## Product Boundary
 
 - Trip lives on `main` and exports statically via Next.js (`npm run build:pages`) to `out/`.
-- `app/PinGate.tsx` renders only a lock screen in `out/index.html` and lazy-loads `app/TripPlanner.tsx` after PIN unlock. Never inline hotel names, itineraries, addresses, restaurants, or trip notes into `out/index.html`, `app/layout.tsx`, `app/page.tsx`, or `app/PinGate.tsx`.
-- Each 4-digit PIN in `app/PinGate.tsx` opens only its own trip (`"6002"` opens the New Orleans + Pensacola Beach Christmas Road Trip 2026 dashboard; `"3605"` opens the archived Bandera Thanksgiving 2026 roadbook).
+- `app/PinGate.tsx` renders only a lock screen in `out/index.html` and lazy-loads `app/TripPlanner.tsx` after PIN unlock (`"6002"`). Unlock state is remembered in `localStorage` so invited travelers stay signed in until clicking Lock.
+- Never inline hotel names, itineraries, addresses, restaurants, attractions, or trip notes into `out/index.html`, `app/layout.tsx`, `app/page.tsx`, or `app/PinGate.tsx`.
+- Retired Bandera / Flying L Ranch content stays removed. Keep this app focused on the Christmas Road Trip 2026 (New Orleans + Pensacola Beach) without expense/budget trackers.
 - Keep `noindex,nofollow`, `public/robots.txt` (`Disallow: /`), no `sitemap.xml`, and no `CNAME` inside `out/`.
-- Interactive client state (sleeping-plan labels, grocery checks, optional start/return cities, expenses, checklist progress, and notes) stays in `localStorage` only.
-- Never invent hotel prices, confirmation numbers, booking totals, holiday hours, or driving ETAs. Keep every factual claim linked to a source and mark unconfirmed items visibly.
-- All photos stored in `public/images/` must carry verified reusable licenses and Wikimedia Commons credits. Label illustrative photos clearly so they are not mistaken for exact assigned hotel rooms.
+- Client-side packing, exit-sweep, and optional start/return city inputs stay in `localStorage` only.
+- All photos in `public/images/` must carry verified reusable licenses and Wikimedia Commons credits. Label illustrative photos clearly so they are not mistaken for exact assigned hotel rooms or dishes.
 
 ## Verification
 

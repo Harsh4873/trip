@@ -1,271 +1,188 @@
-import type { DayPlan, PlacePhoto, SourceLink, TripEvent, WeatherDay } from "./trip-types";
+export type SourceLink = {
+  href: string;
+  label: string;
+};
 
-export type FeatureStatus =
-  | "Included"
-  | "Paid"
-  | "Not included"
-  | "Not confirmed"
-  | "Seasonal";
-
-export type RoomFilterKey =
-  | "all"
-  | "stovetop"
-  | "balcony"
-  | "courtyard"
-  | "pool-view"
-  | "gulf-view"
-  | "sleeper-sofa"
-  | "dishwasher"
-  | "breakfast";
+export type PhotoAsset = {
+  id: string;
+  src: string;
+  alt: string;
+  credit: string;
+  license: string;
+  licenseHref: string;
+  commonsHref: string;
+  illustrative?: boolean;
+};
 
 export type StopId = "nola" | "pensacola";
 
-export type ChecklistPhase =
-  | "pre-trip"
-  | "nola"
-  | "transfer"
-  | "pensacola"
-  | "checkout";
-
-export type ExpenseStatus = "Estimate" | "Planned" | "Paid" | "Pending";
-
-export type FoodArea = "nola" | "en-route" | "pensacola" | "groceries";
-
-export type HotelRoom = {
+export type HotelRoomCard = {
   id: string;
-  stopId: StopId;
-  roomNumber: 1 | 2;
-  shortLabel: string;
+  label: string;
   nameAsBooked: string;
-  publicCategoryName: string;
-  layout: string;
-  regularBeds: string;
-  sofaBed: string;
-  sofaNote: string;
+  beds: string;
+  extraBed: string;
   view: string;
   balcony: string;
-  approxSize: string;
-  publicMaxOccupancy: string;
-  registeredOccupancy: string;
-  suggestedOccupancy: string;
-  kitchenSummary: string;
-  appliances: { label: string; status: FeatureStatus; detail: string }[];
-  fullKitchen: boolean;
-  hasStovetop: boolean;
-  hasBalcony: boolean;
-  hasCourtyardView: boolean;
-  hasPoolView: boolean;
-  hasGulfView: boolean;
-  hasSleeperSofa: boolean;
-  hasDishwasher: boolean;
-  hasBreakfast: boolean;
-  sleepingSlotLabels: string[];
-  publicNotes: string[];
-  reservationNotes: string[];
-  sources: SourceLink[];
+  kitchen: string;
+  sizeAndOcc: string;
+  highlights: string[];
+  caveat?: string;
 };
 
-export type HotelStop = {
+export type HotelInfo = {
   id: StopId;
-  label: string;
+  stopBadge: string;
   city: string;
-  state: string;
   propertyName: string;
-  propertyCode: string;
+  code: string;
   address: string;
   phone: string;
   email: string;
   bookingUrl: string;
   roomsUrl: string;
-  checkInIso: string;
-  checkOutIso: string;
-  checkInDisplay: string;
-  checkOutDisplay: string;
-  dateRange: string;
-  nights: number;
-  roomCount: number;
-  roomNights: number;
-  summary: string;
-  description: string;
-  heroPhotoId: string;
-  photoDisclaimer: string;
-  breakfastHours: string;
-  breakfastMornings: string[];
-  breakfastNotes: string[];
-  parkingType: string;
-  parkingRateLabel: string;
-  parkingPerNightUsd: number;
-  parkingEstimateNote: string;
-  includedItems: string[];
-  paidItems: string[];
-  importantToKnow: { title: string; body: string; tone: "warn" | "info" }[];
-  notBookedCallout?: {
-    title: string;
-    body: string;
-    source: SourceLink;
-  };
-  rooms: HotelRoom[];
-  sources: SourceLink[];
+  dates: string;
+  checkIn: string;
+  checkOut: string;
+  photoId: string;
+  photoNote: string;
+  tagline: string;
+  breakfast: string;
+  parking: string;
+  included: string[];
+  goodToKnow: string[];
+  notBookedNote?: { title: string; body: string; source: SourceLink };
+  rooms: HotelRoomCard[];
 };
 
-export type ComparisonRow = {
-  feature: string;
-  nola: string;
-  pensacola: string;
-  highlight?: boolean;
+export type PlanItem = {
+  id: string;
+  time: string;
+  title: string;
+  kind: "anchor" | "exit" | "drive" | "food" | "fun" | "hotel" | "pack";
+  statusBadge?: string;
+  locked?: boolean;
+  summary: string;
+  tips?: string[];
+  address?: string;
+  phone?: string;
+  photoId?: string;
+  mapQuery?: string;
+  link?: SourceLink;
 };
+
+export type PlanDay = {
+  id: "fri" | "sat" | "sun" | "mon" | "tue";
+  shortDate: string;
+  weekday: string;
+  fullTitle: string;
+  stop: StopId | "transfer";
+  badge?: string;
+  photoId: string;
+  weatherLine: string;
+  wearLine: string;
+  items: PlanItem[];
+};
+
+export type FoodCategory = "indian" | "vegan" | "nola" | "en-route" | "pensacola" | "groceries";
 
 export type FoodSpot = {
   id: string;
   name: string;
-  area: FoodArea;
+  area: "nola" | "en-route" | "pensacola" | "groceries";
+  isIndian?: boolean;
+  isVegan?: boolean;
   kind: string;
   address: string;
   phone?: string;
   hours: string;
-  holidayStatus: "Open (verify)" | "Closed Dec 25" | "Closed Mondays" | "Call ahead";
-  dietFit: "100% Vegan" | "Strong Veg" | "Egg-Free Caution" | "Limited Veg" | "Grocery";
+  statusPill: string;
+  dietPill: "100% Vegan" | "Indian Veg" | "Veg Friendly" | "Check Eggs" | "Grocery";
   blurb: string;
-  items: string[];
-  ask: string[];
-  imageId?: string;
+  picks: string;
+  ask: string;
+  photoId?: string;
+  photoNote?: string;
   sources: SourceLink[];
 };
 
-export type RouteStop = {
+export type AttractionCategory = "nola" | "river" | "pensacola" | "drive";
+
+export type AttractionSpot = {
   id: string;
   name: string;
+  category: AttractionCategory;
   location: string;
-  driveFromNola: string;
-  driveToPensacola: string;
-  detourNote: string;
-  hours: string;
-  cost: string;
-  summary: string;
-  imageId?: string;
-  sources: SourceLink[];
+  distanceNote: string;
+  timeNeeded: string;
+  holidayPill: string;
+  closedOnTrip?: boolean;
+  lockedAnchor?: boolean;
+  blurb: string;
+  photoId?: string;
+  mapQuery: string;
+  source: SourceLink;
 };
 
-export type ParkingAlt = {
+export type PackCategory = {
   id: string;
-  name: string;
-  address: string;
-  distance: string;
-  details: string;
-  sources: SourceLink[];
-};
-
-export type ExpenseTemplate = {
-  id: string;
-  category: string;
-  description: string;
-  estimatedAmount: string;
-  actualAmount: string;
-  status: ExpenseStatus;
-  date: string;
-  parkingRole?: "nola" | "pensacola";
-};
-
-export type ChecklistTemplate = {
-  id: string;
-  text: string;
-  phase: ChecklistPhase;
-  dueLabel?: string;
-};
-
-export type SourceCategory = {
   title: string;
-  checkedDate: string;
-  links: (SourceLink & { note?: string })[];
+  badge: string;
+  items: { id: string; text: string; priority?: boolean }[];
 };
 
-export type ChristmasTripData = {
-  meta: {
-    tripId: "nola";
+export type ExitSweep = {
+  id: StopId;
+  title: string;
+  when: string;
+  routeNote: string;
+  steps: { id: string; text: string }[];
+};
+
+export type WeatherOutlook = {
+  id: string;
+  city: string;
+  liveLabel: string;
+  liveSummary: string;
+  climateHigh: string;
+  climateLow: string;
+  extra: string;
+  wear: string;
+  source: SourceLink;
+};
+
+export type TripGuideData = {
+  title: string;
+  subtitle: string;
+  dateRange: string;
+  startDate: string;
+  endDate: string;
+  timeZone: string;
+  lastChecked: string;
+  heroSummary: string;
+  confirmedAnchor: {
+    badge: string;
     title: string;
-    subtitle: string;
-    dateRange: string;
-    startDate: string;
-    endDate: string;
-    startIso: string;
-    endIso: string;
-    timeZone: string;
-    timeZoneNote: string;
-    lastChecked: string;
-    travelerCount: number;
-    stopCount: number;
-    nightCount: number;
-    roomsPerStop: number;
-    totalRoomStays: number;
-    totalRoomNights: number;
-    description: string;
-    keyDifferenceTitle: string;
-    keyDifferenceBody: string;
-    breakfastOpportunitySummary: string;
-    privacyNote: string;
+    when: string;
+    where: string;
+    walkNote: string;
+    vesselTip: string;
+    jacketTip: string;
+    foodTip: string;
+    photoId: string;
+    mapQuery: string;
+    source: SourceLink;
   };
-  stops: HotelStop[];
-  comparisonRows: ComparisonRow[];
-  overviewTimeline: {
-    dayId: string;
-    dateLabel: string;
-    weekday: string;
-    title: string;
-    stop: StopId | "transfer";
-    summary: string;
-    badges: string[];
-  }[];
-  weather: {
-    updated: string;
-    takeaway: string;
-    nolaSource: SourceLink;
-    pensacolaSource: SourceLink;
-    days: WeatherDay[];
-  };
-  diet: {
-    title: string;
-    summary: string;
-    eggFreeNote: string;
-    coconutNote: string;
-    sources: SourceLink[];
-  };
-  days: DayPlan[];
-  events: TripEvent[];
-  nolaGroceryList: { group: string; items: string[] }[];
-  nolaMealIdeas: { title: string; detail: string }[];
-  pensacolaGroceryList: { group: string; items: string[] }[];
+  weatherOutlooks: WeatherOutlook[];
+  packingCategories: PackCategory[];
+  exitSweeps: ExitSweep[];
+  hotels: HotelInfo[];
+  days: PlanDay[];
+  nolaQuickMeals: string[];
+  pensacolaQuickSnacks: string[];
   foodSpots: FoodSpot[];
-  weakerFoodLines: string[];
-  transfer: {
-    dateLabel: string;
-    nolaCheckout: string;
-    pensacolaCheckIn: string;
-    windowHours: number;
-    osrmSummary: string;
-    osrmComputedDate: string;
-    tollTitle: string;
-    tollBody: string;
-    mapsRouteUrl: string;
-    sources: SourceLink[];
-  };
-  enRouteStops: RouteStop[];
-  pensacolaDistances: { place: string; drive: string; note: string }[];
-  nolaParkingAlternatives: ParkingAlt[];
-  expensesSeed: ExpenseTemplate[];
-  checklistSeed: ChecklistTemplate[];
-  verification: {
-    travelerProvided: string[];
-    publicVerified: string[];
-    notVerified: string[];
-  };
-  sourceCategories: SourceCategory[];
-  photos: PlacePhoto[];
-  photoGaps: string[];
-  calendarAlerts: {
-    id: string;
-    tone: "warn" | "info";
-    title: string;
-    body: string;
-    sources: SourceLink[];
-  }[];
+  attractions: AttractionSpot[];
+  nolaGarages: { name: string; address: string; walk: string; note: string }[];
+  photos: PhotoAsset[];
+  sources: { group: string; links: SourceLink[] }[];
 };

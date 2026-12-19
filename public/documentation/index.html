@@ -179,10 +179,10 @@ footer .in{max-width:1180px;margin:0 auto;padding:24px 20px calc(32px + env(safe
       <h2>Overview</h2>
       <p class="sub">Trip roadbook is a private, PIN-gated set of trip notes for invited travelers. The public page is only a lock screen; the notes for a trip load after its PIN is entered.</p>
       <div class="grid">
-        <div class="card"><div class="ico" aria-hidden="true">▦</div><h4>Overview &amp; Itinerary</h4><p>Paired hero, live date-derived countdown, and day-by-day calendar time grid with alerts and events.</p></div>
-        <div class="card"><div class="ico" aria-hidden="true">⌂</div><h4>Hotels &amp; Rooms</h4><p>Property details, expandable room cards, feature comparison filters, and local sleeping scratchpad.</p></div>
-        <div class="card"><div class="ico" aria-hidden="true">◍</div><h4>Food &amp; Route</h4><p>Breakfast schedules, studio/no-stove grocery lists, researched restaurants, OSRM route, and parking garages.</p></div>
-        <div class="card"><div class="ico" aria-hidden="true">✓</div><h4>Expenses &amp; Checklist</h4><p>Browser-only USD tracker (auto-scaled parking estimate), interactive checklist, notes, and source links.</p></div>
+        <div class="card"><div class="ico" aria-hidden="true">▦</div><h4>Home &amp; Plan</h4><p>Photo mosaic hero, confirmed anchors, live weather &amp; jacket tips, and airy day-by-day cards with leaving steps.</p></div>
+        <div class="card"><div class="ico" aria-hidden="true">◍</div><h4>Eat</h4><p>Egg-free vegetarian, Indian, vegan, and grocery picks across stops with filter pills and quick kitchen ideas.</p></div>
+        <div class="card"><div class="ico" aria-hidden="true">⌖</div><h4>Explore</h4><p>Photo-forward attractions gallery with holiday status pills, time estimates, and one-tap Maps links.</p></div>
+        <div class="card"><div class="ico" aria-hidden="true">✓</div><h4>Stays &amp; Pack</h4><p>Hotel &amp; room cards, leaving/exiting sweep checklists, packing list (jackets first), and collapsible sources.</p></div>
       </div>
     </section>
 
@@ -193,11 +193,11 @@ footer .in{max-width:1180px;margin:0 auto;padding:24px 20px calc(32px + env(safe
         <div class="arrow" aria-hidden="true"></div>
         <div class="step"><span class="k">Load</span><b>Trip notes</b><span>Fetched as a separate bundle after unlock</span></div>
         <div class="arrow" aria-hidden="true"></div>
-        <div class="step"><span class="k">Read</span><b>Dashboard</b><span>9 sections loaded only in this browser tab</span></div>
+        <div class="step"><span class="k">Read</span><b>5 tabs</b><span>Home, Plan, Eat, Explore, Stays &amp; Pack</span></div>
       </div>
       <ul>
-        <li>Each trip has its own PIN, and a PIN opens only that trip.</li>
-        <li>Once unlocked, the trip stays open in that browser tab until the tab is closed. A new tab asks again.</li>
+        <li>Once unlocked, your device stays signed in via <code>localStorage</code> until you click Lock.</li>
+        <li>Packing, exit-sweep checkboxes, and optional custom start/return cities stay in your browser only.</li>
         <li>On a phone the schedule shows one day at a time. On a wide screen a toggle switches between one day and all days; the choice is remembered for the tab.</li>
         <li>Tap a block in the schedule to open its details sheet, with the full note, any options, and sources.</li>
         <li>The app can be added to a home screen; it has a web app manifest and icons.</li>
@@ -208,30 +208,14 @@ footer .in{max-width:1180px;margin:0 auto;padding:24px 20px calc(32px + env(safe
       <h2>How it works</h2>
       <dl class="kv">
         <dt>Stack</dt><dd>Next.js 16 and React 19, exported as a static site with base path <code>/trip</code>.</dd>
-        <dt>Shell</dt><dd><code>app/PinGate.tsx</code> renders the lock screen. <code>app/TripPlanner.tsx</code> is loaded only after unlock, and it in turn imports the matching trip's content module.</dd>
-        <dt>Content</dt><dd>Each trip is one typed data module (<code>app/trip-types.ts</code>): days with timed items, food picks, events, drives, alerts, weather and photo credits. Nothing is fetched from an API at run time.</dd>
-        <dt>Photos</dt><dd>Reusable Wikimedia Commons images stored in the repo, each shown with its credit. Places without a legal photo are listed as gaps instead.</dd>
+        <dt>Shell</dt><dd><code>app/PinGate.tsx</code> renders the lock screen. <code>app/TripPlanner.tsx</code> is loaded only after unlock and imports the trip content module.</dd>
+        <dt>Content</dt><dd>Typed data module (<code>app/christmas-types.ts</code> + <code>app/nola-content.ts</code>): 5-day plans, confirmed anchors, weather/jacket tips, leaving checklists, Indian/veg food spots, attractions, hotels, and Wikimedia Commons credits. Nothing is fetched from an API at run time.</dd>
+        <dt>Photos</dt><dd>23 reusable Wikimedia Commons images stored in <code>public/images/</code>, credited inside the collapsible Sources panel.</dd>
       </dl>
-      <h3>Schedule grid</h3>
-      <p><code>app/CalendarGrid.tsx</code> draws an hour rail from 6 AM to 1 AM the next morning at 64 px per hour. Each item is placed by its start and end minutes:</p>
-      <div class="eq">
-        <math display="block"><mi>top</mi><mo>=</mo><mfrac><mrow><mi>start</mi><mo>−</mo><mn>360</mn></mrow><mn>60</mn></mfrac><mo>×</mo><mn>64</mn><mspace width="2em"/><mi>height</mi><mo>=</mo><mo>max</mo><mo>(</mo><mfrac><mrow><mi>end</mi><mo>−</mo><mi>start</mi></mrow><mn>60</mn></mfrac><mo>×</mo><mn>64</mn><mo>−</mo><mn>3</mn><mo>,</mo><mspace width="0.3em"/><mn>48</mn><mo>)</mo></math>
-        <span class="cap">Minutes from midnight, in pixels. Overlapping items are grouped and placed side by side in the first free column, up to a column limit.</span>
-      </div>
-      <div class="tbl"><table>
-        <thead><tr><th>Block kind</th><th>Used for</th></tr></thead>
-        <tbody>
-          <tr><td><span class="tag">Drive</span></td><td>Time on the road</td></tr>
-          <tr><td><span class="tag">Food</span></td><td>Meals</td></tr>
-          <tr><td><span class="tag">Out</span></td><td>Activities</td></tr>
-          <tr><td><span class="tag">Event</span></td><td>Dated events</td></tr>
-          <tr><td><span class="tag">Rest</span></td><td>Downtime</td></tr>
-        </tbody>
-      </table></div>
-      <h3>Accuracy rules in the content</h3>
+      <h3>Accuracy rules</h3>
       <ul>
-        <li>Hours, menus, prices and times are never invented. Every fact keeps its source link.</li>
-        <li>Anything not confirmed carries a visible <span class="tag a">UNVERIFIED</span> flag with the reason, and some items say to call ahead.</li>
+        <li>Hours, rules, and transit details link directly to official or verified sources.</li>
+        <li>Anything seasonal or holiday-dependent tells travelers to confirm before going.</li>
       </ul>
     </section>
 
@@ -240,8 +224,8 @@ footer .in{max-width:1180px;margin:0 auto;padding:24px 20px calc(32px + env(safe
       <div class="note warn"><b>A privacy screen, not a vault</b><p>The PIN is checked in the browser; there is no server or account. It keeps the notes away from casual visitors and search engines. Do not put anything in the roadbook that would be harmful if seen by someone outside the trip.</p></div>
       <ul>
         <li>The lock screen's HTML contains no itinerary text; tests check the built page for that.</li>
-        <li>Optional sleeping-plan labels, grocery checks, start/return cities, expenses, checklist progress, and notes are stored only in your browser (<code>localStorage</code>).</li>
-        <li>The unlock state lasts for the browser tab; use the Lock button to clear it.</li>
+        <li>Packing checkboxes, exit-sweep progress, and optional custom start/return cities are stored only in your browser (<code>localStorage</code>).</li>
+        <li>The unlock state persists in <code>localStorage</code> on your device until you click Lock.</li>
         <li>Every page is marked <code>noindex, nofollow</code>, <code>robots.txt</code> disallows the whole site, and there is no sitemap.</li>
         <li>The pages carry no personal name or personal contact details.</li>
       </ul>

@@ -1,113 +1,108 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { ArrowRight, LockKeyhole, MapPinned, ShieldCheck } from "lucide-react";
+import { Compass, LockKeyhole, Sparkles } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
-import type { TripId } from "./trip-types";
 
 const TripPlanner = dynamic(() => import("./TripPlanner"));
 
-const PIN_TRIPS: Record<string, TripId> = { "6002": "nola", "3605": "bandera" };
+const TRIP_PIN = "6002";
 const ACCESS_KEY = "trip-roadbook-unlocked";
 
-function asTripId(value: string | null): TripId | null {
-  return value === "bandera" || value === "nola" ? value : null;
+function readUnlocked(): boolean {
+  try {
+    return window.localStorage.getItem(ACCESS_KEY) === "1";
+  } catch {
+    return false;
+  }
 }
 
 export default function PinGate() {
-  const [unlockedTrip, setUnlockedTrip] = useState<TripId | null>(null);
+  const [unlocked, setUnlocked] = useState(false);
+  const [ready, setReady] = useState(false);
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
+  const [shakeKey, setShakeKey] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    let unlocked: TripId | null = null;
-    try {
-      unlocked = asTripId(window.sessionStorage.getItem(ACCESS_KEY));
-    } catch {
-      // The PIN still works when a browser blocks session storage.
-    }
-    queueMicrotask(() => setUnlockedTrip(unlocked));
-
-    if (!unlocked) {
-      document.body.classList.add("access-locked");
-      inputRef.current?.focus();
-    }
-
+    const saved = readUnlocked();
+    queueMicrotask(() => {
+      setUnlocked(saved);
+      setReady(true);
+      if (!saved) {
+        document.body.classList.add("access-locked");
+        inputRef.current?.focus();
+      }
+    });
     return () => document.body.classList.remove("access-locked");
   }, []);
 
-  const submitPin = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const trip = PIN_TRIPS[pin];
-    if (trip) {
+  const attemptUnlock = (code: string) => {
+    if (code === TRIP_PIN) {
       try {
-        window.sessionStorage.setItem(ACCESS_KEY, trip);
+        window.localStorage.setItem(ACCESS_KEY, "1");
       } catch {
-        // Keep access for this render even when session storage is unavailable.
+        // Still unlock for this session if storage is blocked.
       }
       document.body.classList.remove("access-locked");
       setError("");
-      setUnlockedTrip(trip);
+      setUnlocked(true);
       return;
     }
-
-    setError("That PIN isn’t right. Try again.");
+    setError("Wrong PIN — try again.");
+    setShakeKey((k) => k + 1);
     setPin("");
     requestAnimationFrame(() => inputRef.current?.focus());
   };
 
-  if (unlockedTrip) return <TripPlanner tripId={unlockedTrip} />;
+  const handleChange = (raw: string) => {
+    const digits = raw.replace(/\D/g, "").slice(0, 4);
+    setPin(digits);
+    if (error) setError("");
+    if (digits.length === 4) {
+      window.setTimeout(() => attemptUnlock(digits), 110);
+    }
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (pin.length === 4) attemptUnlock(pin);
+  };
+
+  if (unlocked) return <TripPlanner />;
 
   return (
-    <main className="access-page">
-      <div className="access-backdrop" aria-hidden="true">
-        <div className="access-backdrop-bar">
-          <span className="access-backdrop-logo">TR</span>
-          <span />
-        </div>
-        <div className="access-backdrop-hero">
-          <div>
-            <span className="access-backdrop-kicker" />
-            <strong />
-            <strong />
-            <small />
-            <small />
-          </div>
-          <div className="access-backdrop-map access-backdrop-ranch">
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
-        </div>
-        <div className="access-backdrop-cards">
-          <span />
-          <span />
-          <span />
-        </div>
-      </div>
+    <main className="pin-page">
+      <div className="pin-glow pin-glow-a" aria-hidden="true" />
+      <div className="pin-glow pin-glow-b" aria-hidden="true" />
+      <div className="pin-glow pin-glow-c" aria-hidden="true" />
 
-      <section className="access-card" aria-labelledby="access-title">
-        <div className="access-brand">
-          <span className="access-brand-mark"><MapPinned aria-hidden="true" /></span>
-          <span>
-            <strong>Trip roadbook</strong>
-            <small>Private trip notes</small>
+      <section className={`pin-card ${ready ? "is-ready" : ""}`} aria-labelledby="pin-title">
+        <div className="pin-top">
+          <div className="pin-badge">
+            <Compass aria-hidden="true" />
+          </div>
+          <span className="pin-pill">
+            <Sparkles aria-hidden="true" /> Private roadbook
           </span>
         </div>
 
-        <div className="access-lock"><LockKeyhole aria-hidden="true" /></div>
-        <p className="access-eyebrow">Welcome back</p>
-        <h1 id="access-title">Enter the trip PIN</h1>
-        <p className="access-copy">
-          This roadbook is private. Enter the four-digit PIN to continue.
+        <h1 id="pin-title">Ready to roll?</h1>
+        <p className="pin-sub">
+          Enter your 4-digit passcode once — this device stays unlocked so you won’t need to sign in again.
         </p>
 
-        <form className="access-form" onSubmit={submitPin}>
-          <label htmlFor="trip-pin">4-digit PIN</label>
-          <div className={`access-input-wrap ${error ? "has-error" : ""}`}>
+        <form className="pin-form" onSubmit={handleSubmit}>
+          <label htmlFor="trip-pin" className="visually-hidden">
+            4-digit trip PIN
+          </label>
+
+          <div
+            key={shakeKey}
+            className={`pin-slots ${error ? "has-error" : ""}`}
+            onClick={() => inputRef.current?.focus()}
+          >
             <input
               ref={inputRef}
               id="trip-pin"
@@ -118,31 +113,42 @@ export default function PinGate() {
               autoComplete="one-time-code"
               maxLength={4}
               value={pin}
-              onChange={(event) => {
-                setPin(event.target.value.replace(/\D/g, "").slice(0, 4));
-                if (error) setError("");
-              }}
+              onChange={(e) => handleChange(e.target.value)}
               aria-invalid={Boolean(error)}
-              aria-describedby="pin-message"
-              placeholder="••••"
+              aria-describedby="pin-hint"
+              className="pin-hidden-input"
             />
-            <button type="submit" aria-label="Unlock roadbook" disabled={pin.length !== 4}>
-              <ArrowRight aria-hidden="true" />
-            </button>
+            {[0, 1, 2, 3].map((idx) => {
+              const filled = idx < pin.length;
+              const active = idx === pin.length || (idx === 3 && pin.length === 4);
+              return (
+                <span
+                  key={idx}
+                  aria-hidden="true"
+                  className={`pin-slot ${filled ? "is-filled" : ""} ${active ? "is-active" : ""}`}
+                >
+                  {filled ? <i /> : null}
+                </span>
+              );
+            })}
           </div>
-          <p id="pin-message" className={`access-message ${error ? "is-error" : ""}`} aria-live="polite">
-            {error || "Unlimited attempts · access stays open in this tab"}
+
+          <p id="pin-hint" className={`pin-hint ${error ? "is-error" : ""}`} aria-live="polite">
+            {error || "Auto-unlocks on the 4th digit · remembered on this device"}
           </p>
+
+          <button type="submit" className="pin-submit" disabled={pin.length !== 4}>
+            <LockKeyhole aria-hidden="true" />
+            <span>Unlock trip guide</span>
+          </button>
         </form>
 
-        <div className="access-private-note">
-          <ShieldCheck aria-hidden="true" />
-          <span>Protected access for invited travelers</span>
+        <div className="pin-footer">
+          <span>Protected for invited travelers</span>
+          <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/documentation/`}>
+            How it works
+          </a>
         </div>
-
-        <a className="access-docs-link" href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/documentation/`}>
-          How this roadbook works
-        </a>
       </section>
     </main>
   );
