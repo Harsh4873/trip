@@ -2,6 +2,7 @@
 
 import {
   Anchor,
+  ArrowUpDown,
   Bell,
   CalendarDays,
   ChevronDown,
@@ -75,6 +76,7 @@ const FOOD_GENRES: { id: "all" | FoodGenre; label: string }[] = [
   { id: "Vegan", label: "Vegan" },
   { id: "Mediterranean", label: "Mediterranean" },
   { id: "Ethiopian", label: "Ethiopian" },
+  { id: "Asian", label: "Thai & Asian" },
   { id: "Pizza", label: "Pizza" },
   { id: "Cafe", label: "Cafe" },
   { id: "Grocery", label: "Grocery" },
@@ -112,7 +114,56 @@ const LIGHT_BULBS = [
   "red",
   "green",
   "ice",
+  "gold",
+  "red",
 ];
+
+const SNOW_GLYPHS = ["❄", "❅", "❆", "✦", "•"];
+const BURST_GLYPHS = ["❄", "❅", "✦", "❆", "★", "❄", "✧"];
+
+type ProximityInfo = {
+  tier: "walk" | "near" | "far" | "route";
+  badge: string;
+  hotelTag: string;
+  sortMins: number;
+};
+
+function parseProximity(fromHotel: string): ProximityInfo {
+  const s = fromHotel.toLowerCase();
+  const hotelTag = s.includes("homewood")
+    ? "from Homewood"
+    : s.includes("hampton")
+      ? "from Hampton"
+      : s.includes("base")
+        ? "Your hotel"
+        : "I-10 route";
+
+  if (s.includes("stop 1 base") || s.includes("stop 2 base")) {
+    return { tier: "walk", badge: "Your hotel base", hotelTag, sortMins: 0 };
+  }
+  if (s.includes("east of homewood") || s.includes("south of mobile")) {
+    const hm = s.match(/(\d+)\s*h\s*(\d+)\s*m/);
+    const mins = hm ? Number(hm[1]) * 60 + Number(hm[2]) : 180;
+    return { tier: "route", badge: "I-10 stop", hotelTag, sortMins: mins + 100 };
+  }
+  const walkMatch = s.match(/(\d+)\s*min\s*walk/);
+  const driveMatch = s.match(/(\d+)\s*min\s*drive/);
+  if (walkMatch && !driveMatch) {
+    const m = Number(walkMatch[1]);
+    return { tier: "walk", badge: `Walkable · ${m} min`, hotelTag, sortMins: m };
+  }
+  if (walkMatch && driveMatch) {
+    const dm = Number(driveMatch[1]);
+    const wm = Number(walkMatch[1]);
+    return { tier: "walk", badge: `Walk ${wm}m / Drive ${dm}m`, hotelTag, sortMins: dm };
+  }
+  if (driveMatch) {
+    const m = Number(driveMatch[1]);
+    if (m <= 15) return { tier: "near", badge: `Short drive · ${m} min`, hotelTag, sortMins: m };
+    return { tier: "far", badge: `Drive · ${m} min`, hotelTag, sortMins: m };
+  }
+  return { tier: "near", badge: "Nearby", hotelTag, sortMins: 999 };
+}
 
 const YMD_TO_DAY: Record<string, CalendarDay["id"]> = {
   "2026-12-25": "fri",
@@ -528,7 +579,7 @@ function GlobalSearchModal({
                 >
                   <div>
                     <strong>{f.name}</strong>
-                    <span>{f.genre} · {f.fromHotel}</span>
+                    <span>{f.genre} · {parseProximity(f.fromHotel).badge} · {f.fromHotel}</span>
                   </div>
                   <ChevronRight aria-hidden="true" />
                 </button>
@@ -551,7 +602,7 @@ function GlobalSearchModal({
                 >
                   <div>
                     <strong>{p.name}</strong>
-                    <span>{p.kind} · {p.fromHotel}</span>
+                    <span>{p.kind} · {parseProximity(p.fromHotel).badge} · {p.fromHotel}</span>
                   </div>
                   <ChevronRight aria-hidden="true" />
                 </button>
@@ -628,16 +679,20 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const [snowOn, setSnowOn] = useState(true);
   const [soundOn, setSoundOn] = useState(true);
+  const [burstKey, setBurstKey] = useState(0);
+  const burstTimerRef = useRef<number | null>(null);
 
-  // Food search & filters
+  // Food search, filters & sort
   const [foodQuery, setFoodQuery] = useState("");
   const [foodArea, setFoodArea] = useState<"all" | FoodArea>("all");
   const [foodGenre, setFoodGenre] = useState<"all" | FoodGenre>("all");
+  const [foodSortClosest, setFoodSortClosest] = useState(false);
 
-  // Map search & filters
+  // Map search, filters & sort
   const [mapQuery, setMapQuery] = useState("");
   const [mapArea, setMapArea] = useState<"all" | MapArea>("all");
   const [mapKind, setMapKind] = useState<"all" | MapKind>("all");
+  const [mapSortClosest, setMapSortClosest] = useState(false);
 
   // Custom start/return cities (localStorage only)
   const [route, setRoute] = useState({ origin: "", returnDest: "" });
@@ -651,16 +706,30 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
       setSnowOn(readJson<boolean>(SNOW_KEY, true));
       setSoundOn(readJson<boolean>(SOUND_KEY, true));
     });
+    return () => {
+      if (burstTimerRef.current) window.clearTimeout(burstTimerRef.current);
+    };
   }, []);
+
+  const triggerSnowBurst = (withBlizzardChime = false) => {
+    if (withBlizzardChime) {
+      playChime("blizzard", soundOn);
+    }
+    setBurstKey((k) => k + 1);
+    if (burstTimerRef.current) window.clearTimeout(burstTimerRef.current);
+    burstTimerRef.current = window.setTimeout(() => setBurstKey(0), 1500);
+  };
 
   const goTab = (next: TabId) => {
     playChime("tab", soundOn);
+    triggerSnowBurst(false);
     setTab(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const openDay = (id: CalendarDay["id"]) => {
     playChime("tab", soundOn);
+    triggerSnowBurst(false);
     setDayId(id);
     setTab("calendar");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -673,6 +742,7 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
 
   const jumpToTarget = (targetTab: "map" | "food" | "reminders", targetId?: string) => {
     playChime("tab", soundOn);
+    triggerSnowBurst(false);
     if (targetTab === "map") {
       setMapQuery("");
       setMapArea("all");
@@ -727,25 +797,29 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
 
   const filteredFood = useMemo(() => {
     const q = foodQuery.trim().toLowerCase();
-    return data.foodSpots.filter((f) => {
+    const list = data.foodSpots.filter((f) => {
       if (foodArea !== "all" && f.area !== foodArea) return false;
       if (foodGenre !== "all" && f.genre !== foodGenre) return false;
       if (!q) return true;
       const hay = `${f.name} ${f.genre} ${f.kind} ${f.address} ${f.fromHotel} ${f.blurb} ${f.picks}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [data.foodSpots, foodArea, foodGenre, foodQuery]);
+    if (!foodSortClosest) return list;
+    return [...list].sort((a, b) => parseProximity(a.fromHotel).sortMins - parseProximity(b.fromHotel).sortMins);
+  }, [data.foodSpots, foodArea, foodGenre, foodQuery, foodSortClosest]);
 
   const filteredPlaces = useMemo(() => {
     const q = mapQuery.trim().toLowerCase();
-    return data.mapPlaces.filter((p) => {
+    const list = data.mapPlaces.filter((p) => {
       if (mapArea !== "all" && p.area !== mapArea) return false;
       if (mapKind !== "all" && p.kind !== mapKind) return false;
       if (!q) return true;
       const hay = `${p.name} ${p.kind} ${p.location} ${p.address} ${p.fromHotel} ${p.blurb}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [data.mapPlaces, mapArea, mapKind, mapQuery]);
+    if (!mapSortClosest) return list;
+    return [...list].sort((a, b) => parseProximity(a.fromHotel).sortMins - parseProximity(b.fromHotel).sortMins);
+  }, [data.mapPlaces, mapArea, mapKind, mapQuery, mapSortClosest]);
 
   const hasFoodFilter = foodArea !== "all" || foodGenre !== "all" || foodQuery.trim().length > 0;
   const hasMapFilter = mapArea !== "all" || mapKind !== "all" || mapQuery.trim().length > 0;
@@ -756,8 +830,24 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
 
       {snowOn ? (
         <div className="snow-layer" aria-hidden="true">
-          {Array.from({ length: 20 }).map((_, i) => (
-            <i key={i} className="snowflake" style={{ ["--i" as string]: i }} />
+          {Array.from({ length: 28 }).map((_, i) => (
+            <i key={i} className="snowflake" style={{ ["--i" as string]: i }}>
+              {SNOW_GLYPHS[i % SNOW_GLYPHS.length]}
+            </i>
+          ))}
+        </div>
+      ) : null}
+
+      {burstKey > 0 ? (
+        <div key={burstKey} className="snow-burst" aria-hidden="true">
+          {Array.from({ length: 34 }).map((_, i) => (
+            <i
+              key={i}
+              className={`burst-flake ${i % 5 === 2 ? "is-star" : i % 7 === 4 ? "is-holly" : ""}`}
+              style={{ ["--i" as string]: i }}
+            >
+              {BURST_GLYPHS[i % BURST_GLYPHS.length]}
+            </i>
           ))}
         </div>
       ) : null}
@@ -826,6 +916,24 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
         {/* ==================== HOME ==================== */}
         {tab === "home" ? (
           <div key="home" className="stack view-in">
+            {/* Festive Merry Christmas banner with instant blizzard button */}
+            <div className="xmas-banner">
+              <div className="xmas-banner-text">
+                <span className="xmas-banner-ico" aria-hidden="true">🎄</span>
+                <div>
+                  <strong>Merry Christmas 2026!</strong>
+                  <span>{today ? `${countdownLabel(data.startDate, data.endDate, today)} · ` : ""}{data.foodSpots.length} food spots · {data.mapPlaces.length} attractions &amp; stops</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn-snow"
+                onClick={() => triggerSnowBurst(true)}
+              >
+                <Snowflake aria-hidden="true" /> Let it snow!
+              </button>
+            </div>
+
             {/* Instant tap-to-search bar right at top of Home */}
             <button
               type="button"
@@ -977,6 +1085,7 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                   className={dayId === d.id ? "is-active" : ""}
                   onClick={() => {
                     playChime("tab", soundOn);
+                    triggerSnowBurst(false);
                     setDayId(d.id);
                   }}
                 >
@@ -1112,25 +1221,37 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
 
               <div className="result-meta">
                 <span>Showing {filteredFood.length} of {data.foodSpots.length}</span>
-                {hasFoodFilter ? (
+                <div className="meta-actions">
                   <button
                     type="button"
-                    className="link-btn"
-                    onClick={() => {
-                      setFoodQuery("");
-                      setFoodArea("all");
-                      setFoodGenre("all");
-                    }}
+                    aria-pressed={foodSortClosest}
+                    className={`sort-btn ${foodSortClosest ? "is-active" : ""}`}
+                    onClick={() => setFoodSortClosest((s) => !s)}
                   >
-                    Reset filters
+                    <ArrowUpDown aria-hidden="true" /> Closest first
                   </button>
-                ) : null}
+                  {hasFoodFilter ? (
+                    <button
+                      type="button"
+                      className="link-btn"
+                      onClick={() => {
+                        setFoodQuery("");
+                        setFoodArea("all");
+                        setFoodGenre("all");
+                      }}
+                    >
+                      Reset
+                    </button>
+                  ) : null}
+                </div>
               </div>
             </div>
 
             {filteredFood.length ? (
               <section className="card-grid">
-                {filteredFood.map((spot) => (
+                {filteredFood.map((spot) => {
+                  const prox = parseProximity(spot.fromHotel);
+                  return (
                   <article
                     key={spot.id}
                     id={spot.id}
@@ -1143,6 +1264,10 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                       </div>
                     ) : null}
                     <div className="place-body">
+                      <div className={`prox-strip is-${prox.tier}`}>
+                        <span>{prox.badge}</span>
+                        <small>{prox.hotelTag}</small>
+                      </div>
                       <div className="pill-row">
                         <span className="pill pill-navy">{spot.genre}</span>
                         <span className={`pill ${spot.dietPill === "100% Vegan" || spot.dietPill === "Indian Veg" ? "pill-green" : "pill-soft"}`}>
@@ -1176,7 +1301,8 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                       </div>
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </section>
             ) : (
               <div className="empty-state">
@@ -1269,25 +1395,37 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
 
               <div className="result-meta">
                 <span>Showing {filteredPlaces.length} of {data.mapPlaces.length}</span>
-                {hasMapFilter ? (
+                <div className="meta-actions">
                   <button
                     type="button"
-                    className="link-btn"
-                    onClick={() => {
-                      setMapQuery("");
-                      setMapArea("all");
-                      setMapKind("all");
-                    }}
+                    aria-pressed={mapSortClosest}
+                    className={`sort-btn ${mapSortClosest ? "is-active" : ""}`}
+                    onClick={() => setMapSortClosest((s) => !s)}
                   >
-                    Reset filters
+                    <ArrowUpDown aria-hidden="true" /> Closest first
                   </button>
-                ) : null}
+                  {hasMapFilter ? (
+                    <button
+                      type="button"
+                      className="link-btn"
+                      onClick={() => {
+                        setMapQuery("");
+                        setMapArea("all");
+                        setMapKind("all");
+                      }}
+                    >
+                      Reset
+                    </button>
+                  ) : null}
+                </div>
               </div>
             </div>
 
             {filteredPlaces.length ? (
               <section className="card-grid">
-                {filteredPlaces.map((p) => (
+                {filteredPlaces.map((p) => {
+                  const prox = parseProximity(p.fromHotel);
+                  return (
                   <article
                     key={p.id}
                     id={p.id}
@@ -1302,6 +1440,10 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                       </div>
                     ) : null}
                     <div className="place-body">
+                      <div className={`prox-strip is-${prox.tier}`}>
+                        <span>{prox.badge}</span>
+                        <small>{prox.hotelTag}</small>
+                      </div>
                       <div className="pill-row">
                         <span className="pill pill-navy">{p.kind}</span>
                         {!p.photoId ? (
@@ -1341,7 +1483,8 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                       </div>
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </section>
             ) : (
               <div className="empty-state">

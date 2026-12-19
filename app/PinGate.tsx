@@ -18,6 +18,9 @@ function readUnlocked(): boolean {
   }
 }
 
+const SNOW_GLYPHS = ["❄", "❅", "❆", "✦", "•"];
+const PIN_BULBS = ["gold", "red", "green", "ice", "gold", "red", "green", "ice", "gold", "red"];
+
 export default function PinGate() {
   const [unlocked, setUnlocked] = useState(false);
   const [ready, setReady] = useState(false);
@@ -76,9 +79,16 @@ export default function PinGate() {
 
   return (
     <main className="pin-page">
+      <div className="pin-lights" aria-hidden="true">
+        {PIN_BULBS.map((color, i) => (
+          <span key={i} className={`bulb is-${color}`} style={{ ["--d" as string]: `${(i % 4) * 0.42}s` }} />
+        ))}
+      </div>
       <div className="snow-layer" aria-hidden="true">
-        {Array.from({ length: 18 }).map((_, i) => (
-          <i key={i} className="snowflake" style={{ ["--i" as string]: i }} />
+        {Array.from({ length: 28 }).map((_, i) => (
+          <i key={i} className="snowflake" style={{ ["--i" as string]: i }}>
+            {SNOW_GLYPHS[i % SNOW_GLYPHS.length]}
+          </i>
         ))}
       </div>
       <div className="pin-glow pin-glow-a" aria-hidden="true" />
@@ -95,7 +105,7 @@ export default function PinGate() {
           </span>
         </div>
 
-        <h1 id="pin-title">Happy Holidays!</h1>
+        <h1 id="pin-title">Merry Christmas!</h1>
         <p className="pin-sub">
           Enter your 4-digit passcode once — this device stays unlocked so you won’t need to sign in again.
         </p>
