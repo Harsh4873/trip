@@ -1,54 +1,43 @@
-# Trip roadbook (Bandera and New Orleans)
+# Trip roadbook
 
-Private, PIN-gated trip notes served at `https://harsh.bet/trip/` with base path `/trip/`. Two trips share the same beige shell:
+Private, PIN-gated trip dashboard served at `https://harsh.bet/trip/` with base path `/trip/`.
 
-- **Bandera / Flying L Ranch**, Thu Nov 26 to Sun Nov 29, 2026
-- **New Orleans**, Thu Dec 25 to Fri Dec 26, 2026 (Katy, TX start/return via I-10, about 5 hours each way, labeled as an assumption)
+- **PIN `6002`** — **Christmas Road Trip 2026: New Orleans, LA + Pensacola Beach, FL** (Fri, Dec 25 – Tue, Dec 29, 2026, Central Time).
+- **PIN `3605`** — **Bandera / Flying L Ranch** (archived Thu, Nov 26 – Sun, Nov 29, 2026 roadbook).
 
-The page is for the owner. It does not publish a personal name, home address, or personal email/phone. City names only. Lodging for New Orleans is the owner's booking and is not named.
+Each PIN opens only its own trip. The public `index.html` contains only the lock screen; trip modules load lazily after unlock.
 
-## What is on the page
+## Christmas Road Trip 2026 Dashboard
 
-After the four-digit PIN gate (each trip has its own code in `app/PinGate.tsx`):
+Nine responsive sections styled with a unified neutral background, New Orleans navy/brass accents, and Pensacola Beach ocean/sea-glass accents:
 
-- Each trip has its own PIN; a PIN opens only that trip
-- Sticky tabs: Schedule, Food, Attractions, Events
-- A calendar time-grid (hour rail and duration blocks). Day view on a phone; Day / all-days toggle on a wide screen
-- Food, attractions, and events cards with reusable Wikimedia Commons photos where a legal photo exists
-- Weather, alerts, drive info, and stay notes inside Schedule
-- Diet callout: strict ovo-lacto vegetarian, no meat broths, ask about lard / fish sauce / Caesar, coconut flagged
-- Each trip's own data module, lazy-loaded after unlock so `index.html` does not contain itinerary text
-
-Hours, menus, prices, and times are never invented. Every fact keeps its source link. **UNVERIFIED** items stay visible. Prefer calling to confirm, especially Thanksgiving Day.
-
-The previous August 2026 New Mexico planner is retired from this tree. It remains in git history.
+1. **Overview** — Paired city/beach hero, live date-derived countdown, key trip stats, stovetop vs. no-stovetop highlight, destination cards, 5-day timeline, and NWS weather snapshot.
+2. **Itinerary** — Interactive time-grid calendar (Day view on phones, Day / 5 days toggle on desktop) with detail sheets, holiday closure alerts, and dated events.
+3. **Hotels** — Dedicated stop panels for Homewood Suites French Quarter (`MSYFRHW`) and Hampton Inn Pensacola Beach (`PNSFLHX`) with expandable room cards, Included vs. Paid breakdowns, official Hilton links, click-to-copy addresses, and provenance notes.
+4. **Rooms** — Side-by-side 4-room comparison with feature filter chips, property matrix, and optional browser-only sleeping-plan scratchpad (default Unassigned).
+5. **Food** — Egg-free vegetarian dietary guide, breakfast schedules (up to 20 guest-breakfasts), checkable studio/no-stove grocery lists, 2-burner meal ideas, and researched restaurants/markets across NOLA, I-10 en route, and Pensacola.
+6. **Route & Map** — Optional editable start/return fields (blank by default), Dec 27 transfer window with OSRM estimate, Bob Sikes Bridge cashless toll info, I-10 stops, nearby NOLA self-parking garages, and Gulf Coast distances.
+7. **Expenses** — Local USD tracker pre-seeded only with the editable parking estimate (`$160` for 1 car; vehicle count recalculates transparently) and Bob Sikes toll (`$1`), optional ÷5 toggle, and custom lines.
+8. **Checklist** — 18 interactive phase-filterable items saved in `localStorage`, plus custom item entry.
+9. **Notes** — Local notes scratchpad, verification status matrix, categorized sources, photo credits/gaps, and privacy notice.
 
 ## Local development
 
 Requires Node.js 22.13 or newer.
 
 ```bash
-npm install
+npm ci
 npm run dev
-```
-
-The PINs are the two four-digit codes in `app/PinGate.tsx`. Trip content (Bandera or New Orleans) loads in a lazily imported chunk only after unlock.
-
-```bash
 npm test
 npm run lint
-npm run build
 npm run build:pages
 ```
 
-`build:pages` uses `/trip` as the Next.js `basePath` and fails if a `CNAME` enters the artifact. The apex `harsh.bet` CNAME stays on the GitHub user site, not this project.
+`build:pages` exports statically with `basePath: "/trip"` into `out/` and fails if a `CNAME` enters the artifact.
 
 ## Privacy and indexing
 
 - `<meta name="robots" content="noindex,nofollow">`
 - `public/robots.txt` disallows `/`
-- Do not add `/trip` to the harsh.bet sitemap
-
-## Deployment
-
-Pushes to `main` run `.github/workflows/deploy-pages.yml`. GitHub Pages must be enabled on this repo with **Source: GitHub Actions** before `https://harsh.bet/trip/` will stop 404ing. This workflow does not enable Pages by itself.
+- No `sitemap.xml` and no personal names, home addresses, confirmation numbers, payment info, or account IDs in source.
+- See `AGENTS.md` for publishing and verification rules.

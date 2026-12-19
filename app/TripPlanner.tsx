@@ -1,11 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { CameraOff, ExternalLink, Phone, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarGrid, CalendarLegend, formatRange } from "./CalendarGrid";
 import type { BanderaContent } from "./bandera-content";
-import type { NolaContent } from "./nola-content";
+import type { ChristmasTripData } from "./christmas-types";
 import type {
   BlockKind,
   DriveGroup,
@@ -20,9 +21,10 @@ import type {
   TripId,
 } from "./trip-types";
 
+const ChristmasDashboard = dynamic(() => import("./ChristmasDashboard"));
+
 type TabId = "schedule" | "food" | "attractions" | "events";
 type ScheduleSpan = "day" | "week";
-type PlannerData = BanderaContent | NolaContent;
 
 const SPAN_KEY = "trip-schedule-span";
 const BANDERA_YMD: Record<string, string> = {
@@ -336,7 +338,6 @@ function TripView({
   );
   const groupLabels = meta.groupLabels;
   const bandera = tripId === "bandera" && "resort" in data ? (data as BanderaContent) : null;
-  const nola = tripId === "nola" ? (data as NolaContent) : null;
 
   const [tab, setTab] = useState<TabId>("schedule");
   const [dayId, setDayId] = useState(() => defaultDayId(tripId, days[0]?.id ?? "thu"));
@@ -565,18 +566,6 @@ function TripView({
                   {note.sources ? <Sources links={note.sources} /> : null}
                 </div>
               ))}
-              {nola ? (
-                <>
-                  <h3>{nola.afterThisTrip.title}</h3>
-                  {nola.afterThisTrip.items.map((item) => (
-                    <div key={item.text}>
-                      <p>{item.text}</p>
-                      <Sources links={item.sources} />
-                    </div>
-                  ))}
-                  <p className="muted">{meta.driveAssumption}</p>
-                </>
-              ) : null}
             </details>
           </div>
         ) : null}
@@ -630,22 +619,6 @@ function TripView({
                   </div>
                 </article>
               </>
-            ) : null}
-            {nola?.weakerFood ? (
-              <article className="media-card">
-                <div className="media-card-body">
-                  <h3>{nola.weakerFood.title}</h3>
-                  <ul className="ask-list">
-                    {nola.weakerFood.lines.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                  {nola.weakerFood.unverifiedReason ? (
-                    <Unverified reason={nola.weakerFood.unverifiedReason} />
-                  ) : null}
-                  {nola.weakerFood.sources ? <Sources links={nola.weakerFood.sources} /> : null}
-                </div>
-              </article>
             ) : null}
           </section>
         ) : null}
@@ -707,42 +680,56 @@ function TripView({
 }
 
 export default function TripPlanner({ tripId }: { tripId: TripId }) {
-  const [data, setData] = useState<PlannerData | null>(null);
+  const [banderaData, setBanderaData] = useState<BanderaContent | null>(null);
+  const [xmasData, setXmasData] = useState<ChristmasTripData | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
-    const load =
-      tripId === "nola" ? import("./nola-content") : import("./bandera-content");
-    load
-      .then((mod) => {
-        if (!cancelled) {
-          setData(mod.content);
-          setError("");
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setError("Could not load the trip notes. Try refreshing this tab.");
-      });
+    if (tripId === "nola") {
+      import("./nola-content")
+        .then((mod) => {
+          if (!cancelled) {
+            setXmasData(mod.content);
+            setError("");
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setError("Could not load the trip notes. Try refreshing this tab.");
+        });
+    } else {
+      import("./bandera-content")
+        .then((mod) => {
+          if (!cancelled) {
+            setBanderaData(mod.content);
+            setError("");
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setError("Could not load the trip notes. Try refreshing this tab.");
+        });
+    }
     return () => {
       cancelled = true;
     };
   }, [tripId]);
 
-  if (!data || data.meta.tripId !== tripId) {
-    if (error) {
-      return (
-        <main className="trip-loading">
-          <p>{error}</p>
-        </main>
-      );
-    }
+  if (tripId === "nola") {
+    if (xmasData) return <ChristmasDashboard data={xmasData} />;
+  } else if (banderaData && banderaData.meta.tripId === tripId) {
+    return <TripView key={tripId} data={banderaData} tripId={tripId} />;
+  }
+
+  if (error) {
     return (
-      <main className="trip-loading" aria-busy="true">
-        <p>Loading trip notes…</p>
+      <main className="trip-loading">
+        <p>{error}</p>
       </main>
     );
   }
-
-  return <TripView key={tripId} data={data} tripId={tripId} />;
+  return (
+    <main className="trip-loading" aria-busy="true">
+      <p>Loading trip notes…</p>
+    </main>
+  );
 }
