@@ -309,77 +309,18 @@ body.access-locked { overflow: hidden; }
   font-weight: 600;
 }
 
-/* ====== Ambient Falling Snow Crystals (Always Visible!) ====== */
-.snow-layer {
+/* ====== Full-Screen 60fps Canvas Snowfall (Works in Every Browser) ====== */
+.snow-canvas {
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
   pointer-events: none;
-  z-index: 30;
-  overflow: hidden;
-}
-.snowflake {
-  position: absolute;
-  top: -28px;
-  left: calc((var(--i, 0) * 3.55% + 1%));
-  font-style: normal;
-  line-height: 1;
-  user-select: none;
-  font-size: calc(11px + (var(--i, 0) % 4) * 5px);
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 0 8px rgba(255, 255, 255, 0.85), 0 1px 3px rgba(15, 40, 70, 0.25);
-  opacity: calc(0.62 + (var(--i, 0) % 3) * 0.14);
-  animation: snowfall calc(7s + (var(--i, 0) % 6) * 1.9s) linear infinite;
-  animation-delay: calc((var(--i, 0) % 11) * -1.15s);
-}
-@keyframes snowfall {
-  0% { transform: translate3d(0, -28px, 0) rotate(0deg); }
-  50% { transform: translate3d(26px, 52vh, 0) rotate(180deg); }
-  100% { transform: translate3d(-18px, 108vh, 0) rotate(360deg); }
-}
-
-/* ====== Tab Change / Blizzard Snow & Gold Star Burst ====== */
-.snow-burst {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 55;
-  overflow: hidden;
-}
-.burst-flake {
-  position: absolute;
-  top: -36px;
-  left: calc((var(--i, 0) * 2.9% + 1%));
-  font-style: normal;
-  line-height: 1;
-  font-size: calc(16px + (var(--i, 0) % 4) * 8px);
-  color: #5caad4;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 2px 6px rgba(15, 48, 84, 0.22);
-  animation: burstFall calc(0.85s + (var(--i, 0) % 5) * 0.18s) cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
-  animation-delay: calc((var(--i, 0) % 6) * 0.045s);
-}
-.burst-flake.is-star {
-  color: #eab146;
-  text-shadow: 0 0 12px rgba(243, 188, 79, 0.95);
-}
-.burst-flake.is-holly {
-  color: #9b292f;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
-}
-@media (prefers-color-scheme: dark) {
-  .burst-flake {
-    color: #eaf7ff;
-    text-shadow: 0 0 12px rgba(120, 210, 255, 0.95);
-  }
-}
-@keyframes burstFall {
-  0% { opacity: 0; transform: translate3d(0, -36px, 0) scale(0.75) rotate(0deg); }
-  14% { opacity: 1; }
-  85% { opacity: 0.92; }
-  100% { opacity: 0; transform: translate3d(calc((var(--i, 0) % 2 - 0.5) * 70px), 106vh, 0) scale(1.12) rotate(320deg); }
+  z-index: 48;
+  display: block;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pin-glow, .pin-slots.has-error, .pin-slot i, .snowflake, .burst-flake { animation: none !important; }
-  .snow-layer, .snow-burst { display: none; }
+  .pin-glow, .pin-slots.has-error, .pin-slot i { animation: none !important; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }

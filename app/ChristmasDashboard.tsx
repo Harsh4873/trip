@@ -43,6 +43,7 @@ import type {
   TripGuideData,
 } from "./christmas-types";
 import { playChime, playJingleMelody } from "./holiday-audio";
+import Snowfall from "./Snowfall";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const ACCESS_KEY = "trip-roadbook-unlocked";
@@ -117,9 +118,6 @@ const LIGHT_BULBS = [
   "gold",
   "red",
 ];
-
-const SNOW_GLYPHS = ["❄", "❅", "❆", "✦", "•"];
-const BURST_GLYPHS = ["❄", "❅", "✦", "❆", "★", "❄", "✧"];
 
 type ProximityInfo = {
   tier: "walk" | "near" | "far" | "route";
@@ -680,7 +678,6 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
   const [snowOn, setSnowOn] = useState(true);
   const [soundOn, setSoundOn] = useState(true);
   const [burstKey, setBurstKey] = useState(0);
-  const burstTimerRef = useRef<number | null>(null);
 
   // Food search, filters & sort
   const [foodQuery, setFoodQuery] = useState("");
@@ -705,10 +702,8 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
       setRoute(readJson(ROUTE_KEY, { origin: "", returnDest: "" }));
       setSnowOn(readJson<boolean>(SNOW_KEY, true));
       setSoundOn(readJson<boolean>(SOUND_KEY, true));
+      setBurstKey(1);
     });
-    return () => {
-      if (burstTimerRef.current) window.clearTimeout(burstTimerRef.current);
-    };
   }, []);
 
   const triggerSnowBurst = (withBlizzardChime = false) => {
@@ -716,8 +711,6 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
       playChime("blizzard", soundOn);
     }
     setBurstKey((k) => k + 1);
-    if (burstTimerRef.current) window.clearTimeout(burstTimerRef.current);
-    burstTimerRef.current = window.setTimeout(() => setBurstKey(0), 1500);
   };
 
   const goTab = (next: TabId) => {
@@ -828,29 +821,7 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
     <div className="app">
       <a className="skip-link" href="#main-content">Skip to content</a>
 
-      {snowOn ? (
-        <div className="snow-layer" aria-hidden="true">
-          {Array.from({ length: 28 }).map((_, i) => (
-            <i key={i} className="snowflake" style={{ ["--i" as string]: i }}>
-              {SNOW_GLYPHS[i % SNOW_GLYPHS.length]}
-            </i>
-          ))}
-        </div>
-      ) : null}
-
-      {burstKey > 0 ? (
-        <div key={burstKey} className="snow-burst" aria-hidden="true">
-          {Array.from({ length: 34 }).map((_, i) => (
-            <i
-              key={i}
-              className={`burst-flake ${i % 5 === 2 ? "is-star" : i % 7 === 4 ? "is-holly" : ""}`}
-              style={{ ["--i" as string]: i }}
-            >
-              {BURST_GLYPHS[i % BURST_GLYPHS.length]}
-            </i>
-          ))}
-        </div>
-      ) : null}
+      <Snowfall enabled={snowOn} burstKey={burstKey} mode="adaptive" />
 
       <header className="topbar">
         <div className="topbar-in">

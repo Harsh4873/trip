@@ -90,8 +90,7 @@ test("uses phone-first 5 tabs (Home, Calendar, Food, Map, Reminders) with no che
   assert.match(dash, /From hotel:/);
   assert.match(dash, /Time there:/);
   assert.match(dash, /holiday-audio/);
-  assert.match(dash, /snow-layer/);
-  assert.match(dash, /snow-burst/);
+  assert.match(dash, /<Snowfall/);
   assert.match(dash, /triggerSnowBurst/);
   assert.match(dash, /Let it snow!/);
   assert.match(dash, /parseProximity/);
