@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardCheck,
+  Clock,
   CloudSun,
   Copy,
   ExternalLink,
@@ -14,20 +15,25 @@ import {
   Lock,
   Mail,
   MapPin,
+  Music,
   Navigation,
   Phone,
   Search,
   Shirt,
+  Snowflake,
   Sparkles,
   Utensils,
+  Volume2,
+  VolumeX,
   Wind,
   X,
 } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   CalendarDay,
   CalendarEvent,
+  EventQuickLink,
   FoodArea,
   FoodGenre,
   MapArea,
@@ -35,10 +41,13 @@ import type {
   PhotoAsset,
   TripGuideData,
 } from "./christmas-types";
+import { playChime, playJingleMelody } from "./holiday-audio";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const ACCESS_KEY = "trip-roadbook-unlocked";
 const ROUTE_KEY = "trip-xmas26-route";
+const SNOW_KEY = "trip-xmas26-snow";
+const SOUND_KEY = "trip-xmas26-sound";
 
 type TabId = "home" | "calendar" | "food" | "map" | "reminders";
 
@@ -65,6 +74,7 @@ const FOOD_GENRES: { id: "all" | FoodGenre; label: string }[] = [
   { id: "Italian", label: "Italian" },
   { id: "Vegan", label: "Vegan" },
   { id: "Mediterranean", label: "Mediterranean" },
+  { id: "Ethiopian", label: "Ethiopian" },
   { id: "Pizza", label: "Pizza" },
   { id: "Cafe", label: "Cafe" },
   { id: "Grocery", label: "Grocery" },
@@ -87,6 +97,21 @@ const MAP_KINDS: { id: "all" | MapKind; label: string }[] = [
   { id: "Beach & Park", label: "Beach & Park" },
   { id: "Museum", label: "Museum" },
   { id: "River", label: "River" },
+];
+
+const LIGHT_BULBS = [
+  "gold",
+  "red",
+  "green",
+  "ice",
+  "gold",
+  "red",
+  "green",
+  "ice",
+  "gold",
+  "red",
+  "green",
+  "ice",
 ];
 
 const YMD_TO_DAY: Record<string, CalendarDay["id"]> = {
@@ -114,7 +139,7 @@ function dayDiff(a: string, b: string): number {
 
 function countdownLabel(start: string, end: string, today: string): string {
   const left = dayDiff(today, start);
-  if (left > 1) return `${left} days to go`;
+  if (left > 1) return `${left} days till Xmas`;
   if (left === 1) return "Tomorrow!";
   if (dayDiff(today, end) >= 0) return `Day ${dayDiff(start, today) + 1} of 5`;
   return "Trip complete";
@@ -195,6 +220,52 @@ function Photo({
   );
 }
 
+function QuickLinkChip({
+  link,
+  onJump,
+  stopProp = false,
+}: {
+  link: EventQuickLink;
+  onJump: (tab: "map" | "food" | "reminders", id?: string) => void;
+  stopProp?: boolean;
+}) {
+  if (link.href) {
+    return (
+      <a
+        className={`qlink ${link.kind === "maps" ? "is-maps" : "is-site"}`}
+        href={link.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => {
+          if (stopProp) e.stopPropagation();
+        }}
+      >
+        {link.kind === "maps" ? <Navigation aria-hidden="true" /> : <ExternalLink aria-hidden="true" />}
+        <span>{link.label}</span>
+      </a>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className={`qlink ${link.kind === "food" ? "is-food" : "is-place"}`}
+      onClick={(e) => {
+        if (stopProp) e.stopPropagation();
+        if (link.targetTab) onJump(link.targetTab, link.targetId);
+      }}
+    >
+      {link.kind === "food" ? (
+        <Utensils aria-hidden="true" />
+      ) : link.targetTab === "reminders" ? (
+        <Bell aria-hidden="true" />
+      ) : (
+        <MapPin aria-hidden="true" />
+      )}
+      <span>{link.label}</span>
+    </button>
+  );
+}
+
 function EventSheet({
   event,
   dayLabel,
@@ -250,7 +321,7 @@ function EventSheet({
               {dayLabel} · {event.time}
             </span>
             {event.statusBadge ? (
-              <span className={`pill ${event.locked ? "pill-gold" : event.kind === "exit" ? "pill-navy" : "pill-warm"}`}>
+              <span className={`pill ${event.locked ? "pill-gold" : event.kind === "exit" ? "pill-navy" : "pill-cranberry"}`}>
                 {event.statusBadge}
               </span>
             ) : null}
@@ -269,6 +340,24 @@ function EventSheet({
             </ul>
           ) : null}
 
+          {event.relatedLinks.length ? (
+            <div className="sheet-links-box">
+              <span className="eyebrow">Mentioned stops &amp; links</span>
+              <div className="qlink-row">
+                {event.relatedLinks.map((lk) => (
+                  <QuickLinkChip
+                    key={`${lk.label}:${lk.targetId ?? lk.href}`}
+                    link={lk}
+                    onJump={(tab, id) => {
+                      onClose();
+                      onJump(tab, id);
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : null}
+
           <div className="sheet-actions">
             {event.targetTab ? (
               <button
@@ -281,18 +370,19 @@ function EventSheet({
                   onJump(tab, id);
                 }}
               >
-                {event.targetTab === "food" ? <Utensils aria-hidden="true" /> : <MapPin aria-hidden="true" />}
+                {event.targetTab === "food" ? (
+                  <Utensils aria-hidden="true" />
+                ) : event.targetTab === "reminders" ? (
+                  <Bell aria-hidden="true" />
+                ) : (
+                  <MapPin aria-hidden="true" />
+                )}
                 <span>{jumpLabel}</span>
               </button>
             ) : null}
 
             {event.mapQuery ? (
-              <a
-                className="btn btn-soft"
-                href={mapsUrl(event.mapQuery)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a className="btn btn-soft" href={mapsUrl(event.mapQuery)} target="_blank" rel="noopener noreferrer">
                 <Navigation aria-hidden="true" />
                 <span>Google Maps</span>
               </a>
@@ -318,6 +408,212 @@ function EventSheet({
   );
 }
 
+function GlobalSearchModal({
+  data,
+  onClose,
+  onJumpPlace,
+  onJumpEvent,
+}: {
+  data: TripGuideData;
+  onClose: () => void;
+  onJumpPlace: (tab: "map" | "food" | "reminders", id: string) => void;
+  onJumpEvent: (dayId: CalendarDay["id"], ev: CalendarEvent) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+
+  const q = query.trim().toLowerCase();
+
+  const foodHits = useMemo(() => {
+    if (!q) return data.foodSpots.slice(0, 4);
+    return data.foodSpots
+      .filter((f) => `${f.name} ${f.genre} ${f.area} ${f.kind} ${f.picks} ${f.blurb}`.toLowerCase().includes(q))
+      .slice(0, 12);
+  }, [data.foodSpots, q]);
+
+  const mapHits = useMemo(() => {
+    if (!q) return data.mapPlaces.slice(0, 4);
+    return data.mapPlaces
+      .filter((p) => `${p.name} ${p.kind} ${p.area} ${p.location} ${p.blurb}`.toLowerCase().includes(q))
+      .slice(0, 12);
+  }, [data.mapPlaces, q]);
+
+  const calHits = useMemo(() => {
+    if (!q) return [];
+    const list: { day: CalendarDay; ev: CalendarEvent }[] = [];
+    for (const day of data.days) {
+      for (const ev of day.items) {
+        if (`${ev.title} ${ev.locationLabel} ${ev.summary}`.toLowerCase().includes(q)) {
+          list.push({ day, ev });
+        }
+      }
+    }
+    return list.slice(0, 8);
+  }, [data.days, q]);
+
+  const remHits = useMemo(() => {
+    if (!q) return [];
+    return data.reminders
+      .map((sec) => {
+        const hitItems = sec.items.filter((it) => `${it.title} ${it.detail}`.toLowerCase().includes(q));
+        const secMatch = `${sec.title} ${sec.subtitle} ${sec.badge}`.toLowerCase().includes(q);
+        if (!secMatch && !hitItems.length) return null;
+        return {
+          id: sec.id,
+          title: sec.title,
+          snippet: hitItems[0]?.title ?? sec.subtitle,
+        };
+      })
+      .filter((x): x is { id: string; title: string; snippet: string } => x !== null);
+  }, [data.reminders, q]);
+
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div
+        className="sheet-panel search-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Global trip search"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="search-modal-head">
+          <div className="search-wrap is-prominent">
+            <Search aria-hidden="true" />
+            <input
+              ref={inputRef}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search dosa, tacos, Steamboat, parking, jacket…"
+              aria-label="Search entire trip"
+            />
+            {query ? (
+              <button type="button" className="search-clear" onClick={() => setQuery("")} aria-label="Clear search">
+                <X aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+          <button type="button" className="btn btn-soft" onClick={onClose}>Done</button>
+        </div>
+
+        <div className="search-results">
+          {!q ? <p className="muted">Try typing <strong>Indian</strong>, <strong>tacos</strong>, <strong>Italian</strong>, <strong>Steamboat</strong>, <strong>parking</strong>, or <strong>Fort Pickens</strong>.</p> : null}
+
+          {foodHits.length ? (
+            <div className="sr-group">
+              <h3><Utensils aria-hidden="true" /> Food ({foodHits.length})</h3>
+              {foodHits.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className="sr-item"
+                  onClick={() => {
+                    onClose();
+                    onJumpPlace("food", f.id);
+                  }}
+                >
+                  <div>
+                    <strong>{f.name}</strong>
+                    <span>{f.genre} · {f.fromHotel}</span>
+                  </div>
+                  <ChevronRight aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {mapHits.length ? (
+            <div className="sr-group">
+              <h3><MapPin aria-hidden="true" /> Map Places ({mapHits.length})</h3>
+              {mapHits.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className="sr-item"
+                  onClick={() => {
+                    onClose();
+                    onJumpPlace("map", p.id);
+                  }}
+                >
+                  <div>
+                    <strong>{p.name}</strong>
+                    <span>{p.kind} · {p.fromHotel}</span>
+                  </div>
+                  <ChevronRight aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {calHits.length ? (
+            <div className="sr-group">
+              <h3><CalendarDays aria-hidden="true" /> Calendar Events ({calHits.length})</h3>
+              {calHits.map(({ day, ev }) => (
+                <button
+                  key={ev.id}
+                  type="button"
+                  className="sr-item"
+                  onClick={() => {
+                    onClose();
+                    onJumpEvent(day.id, ev);
+                  }}
+                >
+                  <div>
+                    <strong>{ev.title}</strong>
+                    <span>{day.weekday} {day.shortDate} · {ev.time}</span>
+                  </div>
+                  <ChevronRight aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {remHits.length ? (
+            <div className="sr-group">
+              <h3><Bell aria-hidden="true" /> Reminders ({remHits.length})</h3>
+              {remHits.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  className="sr-item"
+                  onClick={() => {
+                    onClose();
+                    onJumpPlace("reminders", r.id);
+                  }}
+                >
+                  <div>
+                    <strong>{r.title}</strong>
+                    <span>{r.snippet}</span>
+                  </div>
+                  <ChevronRight aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {q && !foodHits.length && !mapHits.length && !calHits.length && !remHits.length ? (
+            <p className="muted">No matches for “{query}”.</p>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
   const photoMap = useMemo(
     () => Object.fromEntries(data.photos.map((p) => [p.id, p])),
@@ -327,8 +623,11 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
   const [tab, setTab] = useState<TabId>("home");
   const [dayId, setDayId] = useState<CalendarDay["id"]>("fri");
   const [activeEvent, setActiveEvent] = useState<CalendarEvent | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [today, setToday] = useState("");
   const [highlightId, setHighlightId] = useState<string | null>(null);
+  const [snowOn, setSnowOn] = useState(true);
+  const [soundOn, setSoundOn] = useState(true);
 
   // Food search & filters
   const [foodQuery, setFoodQuery] = useState("");
@@ -349,20 +648,31 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
       setToday(now);
       if (YMD_TO_DAY[now]) setDayId(YMD_TO_DAY[now]);
       setRoute(readJson(ROUTE_KEY, { origin: "", returnDest: "" }));
+      setSnowOn(readJson<boolean>(SNOW_KEY, true));
+      setSoundOn(readJson<boolean>(SOUND_KEY, true));
     });
   }, []);
 
   const goTab = (next: TabId) => {
+    playChime("tab", soundOn);
     setTab(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const openDay = (id: CalendarDay["id"]) => {
+    playChime("tab", soundOn);
     setDayId(id);
-    goTab("calendar");
+    setTab("calendar");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const openEventSheet = (ev: CalendarEvent) => {
+    playChime(ev.locked ? "boat" : "open", soundOn);
+    setActiveEvent(ev);
   };
 
   const jumpToTarget = (targetTab: "map" | "food" | "reminders", targetId?: string) => {
+    playChime("tab", soundOn);
     if (targetTab === "map") {
       setMapQuery("");
       setMapArea("all");
@@ -377,11 +687,25 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
       setHighlightId(targetId);
       window.setTimeout(() => {
         document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 90);
-      window.setTimeout(() => setHighlightId((cur) => (cur === targetId ? null : cur)), 2600);
+      }, 110);
+      window.setTimeout(() => setHighlightId((cur) => (cur === targetId ? null : cur)), 2800);
     } else {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+  };
+
+  const toggleSnow = () => {
+    const next = !snowOn;
+    setSnowOn(next);
+    writeJson(SNOW_KEY, next);
+    playChime("snow", soundOn);
+  };
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    writeJson(SOUND_KEY, next);
+    if (next) playChime("open", true);
   };
 
   const lockApp = () => {
@@ -407,7 +731,7 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
       if (foodArea !== "all" && f.area !== foodArea) return false;
       if (foodGenre !== "all" && f.genre !== foodGenre) return false;
       if (!q) return true;
-      const hay = `${f.name} ${f.genre} ${f.kind} ${f.address} ${f.blurb} ${f.picks}`.toLowerCase();
+      const hay = `${f.name} ${f.genre} ${f.kind} ${f.address} ${f.fromHotel} ${f.blurb} ${f.picks}`.toLowerCase();
       return hay.includes(q);
     });
   }, [data.foodSpots, foodArea, foodGenre, foodQuery]);
@@ -418,7 +742,7 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
       if (mapArea !== "all" && p.area !== mapArea) return false;
       if (mapKind !== "all" && p.kind !== mapKind) return false;
       if (!q) return true;
-      const hay = `${p.name} ${p.kind} ${p.location} ${p.address} ${p.blurb}`.toLowerCase();
+      const hay = `${p.name} ${p.kind} ${p.location} ${p.address} ${p.fromHotel} ${p.blurb}`.toLowerCase();
       return hay.includes(q);
     });
   }, [data.mapPlaces, mapArea, mapKind, mapQuery]);
@@ -430,13 +754,21 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
     <div className="app">
       <a className="skip-link" href="#main-content">Skip to content</a>
 
+      {snowOn ? (
+        <div className="snow-layer" aria-hidden="true">
+          {Array.from({ length: 20 }).map((_, i) => (
+            <i key={i} className="snowflake" style={{ ["--i" as string]: i }} />
+          ))}
+        </div>
+      ) : null}
+
       <header className="topbar">
         <div className="topbar-in">
           <button type="button" className="brand" onClick={() => goTab("home")}>
             <span className="brand-dot" aria-hidden="true"><Sparkles /></span>
             <span>
               <strong>NOLA + Pensacola</strong>
-              <small>{data.dateRange}, 2026</small>
+              <small>Christmas 2026</small>
             </span>
           </button>
 
@@ -464,21 +796,49 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                 {countdownLabel(data.startDate, data.endDate, today)}
               </span>
             ) : null}
-            <button type="button" className="lock-btn" onClick={lockApp} title="Lock roadbook">
+            <button type="button" className="ico-btn" onClick={() => { playChime("open", soundOn); setSearchOpen(true); }} aria-label="Search entire trip" title="Search">
+              <Search aria-hidden="true" />
+            </button>
+            <button type="button" className={`ico-btn ${snowOn ? "is-on" : ""}`} onClick={toggleSnow} aria-label={snowOn ? "Turn off snow" : "Turn on snow"} title="Toggle snow">
+              <Snowflake aria-hidden="true" />
+            </button>
+            <button type="button" className="ico-btn" onClick={() => playJingleMelody(true)} aria-label="Play holiday jingle" title="Play jingle">
+              <Music aria-hidden="true" />
+            </button>
+            <button type="button" className={`ico-btn ${soundOn ? "is-on" : ""}`} onClick={toggleSound} aria-label={soundOn ? "Mute sounds" : "Unmute sounds"} title="Toggle sound">
+              {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+            </button>
+            <button type="button" className="ico-btn" onClick={lockApp} aria-label="Lock roadbook" title="Lock">
               <Lock aria-hidden="true" />
-              <span>Lock</span>
             </button>
           </div>
+        </div>
+
+        {/* Twinkling Christmas string lights along topbar edge */}
+        <div className="fairy-strand" aria-hidden="true">
+          {LIGHT_BULBS.map((color, i) => (
+            <span key={i} className={`bulb is-${color}`} style={{ ["--d" as string]: `${(i % 4) * 0.45}s` }} />
+          ))}
         </div>
       </header>
 
       <main id="main-content" className="shell">
         {/* ==================== HOME ==================== */}
         {tab === "home" ? (
-          <div className="stack">
+          <div key="home" className="stack view-in">
+            {/* Instant tap-to-search bar right at top of Home */}
+            <button
+              type="button"
+              className="home-search-trigger"
+              onClick={() => { playChime("open", soundOn); setSearchOpen(true); }}
+            >
+              <Search aria-hidden="true" />
+              <span>Search food, Indian, tacos, attractions, parking…</span>
+            </button>
+
             <section className="hero">
               <div className="hero-text">
-                <span className="kicker">Christmas Road Trip · 5 Travelers</span>
+                <span className="kicker">🎄 Christmas Road Trip · 5 Travelers</span>
                 <h1>{data.title}</h1>
                 <p className="hero-sub">{data.subtitle} · {data.dateRange}</p>
                 <p className="hero-desc">{data.heroSummary}</p>
@@ -486,8 +846,8 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                   <button type="button" className="btn btn-primary" onClick={() => goTab("calendar")}>
                     <CalendarDays aria-hidden="true" /> Open Calendar
                   </button>
-                  <button type="button" className="btn btn-soft" onClick={() => goTab("food")}>
-                    <Utensils aria-hidden="true" /> Browse Food
+                  <button type="button" className="btn btn-pine" onClick={() => goTab("food")}>
+                    <Utensils aria-hidden="true" /> Search Food
                   </button>
                 </div>
               </div>
@@ -572,7 +932,7 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                   <button key={d.id} type="button" className="day-poster" onClick={() => openDay(d.id)}>
                     <Photo asset={photoMap[d.photoId]} sizes="260px" />
                     <div className="day-poster-scrim" />
-                    {d.badge ? <span className={`poster-badge ${d.id === "sat" ? "is-gold" : ""}`}>{d.badge}</span> : null}
+                    {d.badge ? <span className={`poster-badge ${d.id === "sat" ? "is-gold" : d.id === "fri" ? "is-cranberry" : ""}`}>{d.badge}</span> : null}
                     <div className="day-poster-text">
                       <strong>{d.weekday} · {d.shortDate}</strong>
                       <span>{d.fullTitle}</span>
@@ -585,12 +945,7 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
             {/* HOTELS SNAPSHOT */}
             <section className="grid-2">
               {data.hotels.map((h) => (
-                <button
-                  key={h.id}
-                  type="button"
-                  className="stay-snap"
-                  onClick={() => jumpToTarget("map", h.mapPlaceId)}
-                >
+                <button key={h.id} type="button" className="stay-snap" onClick={() => jumpToTarget("map", h.mapPlaceId)}>
                   <Photo asset={photoMap[h.photoId]} className="stay-snap-photo" />
                   <div className="stay-snap-body">
                     <span className="eyebrow">{h.stopBadge}</span>
@@ -606,9 +961,9 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
 
         {/* ==================== CALENDAR ==================== */}
         {tab === "calendar" ? (
-          <div className="stack">
+          <div key="calendar" className="stack view-in">
             <div className="page-head-simple">
-              <span className="kicker">Tap any event for details &amp; Google Maps</span>
+              <span className="kicker">Tap any event or link chip inside</span>
               <h1>Calendar</h1>
             </div>
 
@@ -620,7 +975,10 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                   role="tab"
                   aria-selected={dayId === d.id}
                   className={dayId === d.id ? "is-active" : ""}
-                  onClick={() => setDayId(d.id)}
+                  onClick={() => {
+                    playChime("tab", soundOn);
+                    setDayId(d.id);
+                  }}
                 >
                   <strong>{d.weekday} {d.shortDate.replace("Dec ", "")}</strong>
                   <span>{d.badge ?? d.stop}</span>
@@ -628,7 +986,7 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
               ))}
             </div>
 
-            <section className="day-banner">
+            <section key={activeDay.id} className="day-banner view-in">
               <Photo asset={photoMap[activeDay.photoId]} className="day-banner-photo" priority />
               <div className="day-banner-body">
                 <span className="eyebrow">{activeDay.weekday}, {activeDay.shortDate}, 2026</span>
@@ -640,21 +998,28 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
               </div>
             </section>
 
-            {/* Google Calendar-style clickable rows */}
+            {/* Google Calendar-style clickable rows with inline stop hyperlinks */}
             <section className="cal-list" aria-label={`${activeDay.fullTitle} events`}>
               {activeDay.items.map((ev) => (
-                <button
+                <div
                   key={ev.id}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
                   className={`cal-row kind-${ev.kind} ${ev.locked ? "is-locked" : ""}`}
-                  onClick={() => setActiveEvent(ev)}
+                  onClick={() => openEventSheet(ev)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      openEventSheet(ev);
+                    }
+                  }}
                 >
                   <div className="cal-row-time">{ev.time}</div>
                   <div className="cal-row-body">
                     <div className="cal-row-head">
                       <strong>{ev.title}</strong>
                       {ev.statusBadge ? (
-                        <span className={`pill ${ev.locked ? "pill-gold" : ev.kind === "exit" ? "pill-navy" : "pill-soft"}`}>
+                        <span className={`pill ${ev.locked ? "pill-gold" : ev.kind === "exit" ? "pill-navy" : "pill-cranberry"}`}>
                           {ev.statusBadge}
                         </span>
                       ) : null}
@@ -662,9 +1027,21 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                     <span className="cal-row-loc">
                       <MapPin aria-hidden="true" /> {ev.locationLabel}
                     </span>
+                    {ev.relatedLinks.length ? (
+                      <div className="qlink-row cal-inline-links">
+                        {ev.relatedLinks.map((lk) => (
+                          <QuickLinkChip
+                            key={`${ev.id}:${lk.label}`}
+                            link={lk}
+                            onJump={jumpToTarget}
+                            stopProp
+                          />
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
                   <ChevronRight className="cal-row-arrow" aria-hidden="true" />
-                </button>
+                </div>
               ))}
             </section>
           </div>
@@ -672,12 +1049,12 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
 
         {/* ==================== FOOD ==================== */}
         {tab === "food" ? (
-          <div className="stack">
+          <div key="food" className="stack view-in">
             <section className="page-head">
               <div>
                 <span className="kicker">Egg-Free Vegetarian (Dairy OK · No Eggs)</span>
-                <h1>Food</h1>
-                <p className="muted">Search &amp; filter Indian, Mexican, Italian, vegan &amp; grocery spots across NOLA, I-10, and Pensacola.</p>
+                <h1>Food ({data.foodSpots.length} spots)</h1>
+                <p className="muted">Type below to search or pick a location + cuisine genre. Times clearly show distance from your hotel.</p>
               </div>
               <div className="food-hero-strip">
                 <Photo asset={photoMap["paneer-naan"]} sizes="180px" />
@@ -687,13 +1064,15 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
             </section>
 
             <div className="filter-panel">
-              <div className="search-wrap">
+              <label className="search-label" htmlFor="food-search-input">Search food spots</label>
+              <div className="search-wrap is-prominent">
                 <Search aria-hidden="true" />
                 <input
+                  id="food-search-input"
                   type="search"
                   value={foodQuery}
                   onChange={(e) => setFoodQuery(e.target.value)}
-                  placeholder="Search restaurants, dishes, tacos, dosa…"
+                  placeholder="Type a restaurant, dish, Indian, tacos, dosa, pizza…"
                   aria-label="Search food spots"
                 />
                 {foodQuery ? (
@@ -732,7 +1111,7 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
               </div>
 
               <div className="result-meta">
-                <span>{filteredFood.length} spot{filteredFood.length === 1 ? "" : "s"}</span>
+                <span>Showing {filteredFood.length} of {data.foodSpots.length}</span>
                 {hasFoodFilter ? (
                   <button
                     type="button"
@@ -772,7 +1151,10 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                         <span className="pill pill-warm">{spot.statusPill}</span>
                       </div>
                       <h3>{spot.name}</h3>
-                      <p className="place-meta">{spot.kind}</p>
+                      <p className="dist-badge">
+                        <Navigation aria-hidden="true" />
+                        <span><strong>From hotel:</strong> {spot.fromHotel}</span>
+                      </p>
                       <p>{spot.blurb}</p>
                       <p className="place-sub"><strong>Order:</strong> {spot.picks}</p>
                       <p className="place-sub"><strong>Hours:</strong> {spot.hours}</p>
@@ -798,7 +1180,7 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
               </section>
             ) : (
               <div className="empty-state">
-                <p>No food spots match that search and filter.</p>
+                <p>No food spots match “{foodQuery}”.</p>
                 <button
                   type="button"
                   className="btn btn-soft"
@@ -815,12 +1197,12 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
           </div>
         ) : null}
 
-        {/* ==================== MAP (ROUTE & PLACES) ==================== */}
+        {/* ==================== MAP ==================== */}
         {tab === "map" ? (
-          <div className="stack">
+          <div key="map" className="stack view-in">
             <section className="page-head-simple">
               <span className="kicker">Routes, Attractions, Hotels &amp; Parking</span>
-              <h1>Route &amp; Map</h1>
+              <h1>Route &amp; Map ({data.mapPlaces.length} places)</h1>
             </section>
 
             {/* Transfer Day Route Hero */}
@@ -833,55 +1215,21 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                 <p className="route-toll">{data.transfer.tollNote}</p>
               </div>
               <a className="btn btn-gold" href={data.transfer.mapsUrl} target="_blank" rel="noopener noreferrer">
-                <Navigation aria-hidden="true" /> Open full Google Maps route
+                <Navigation aria-hidden="true" /> Open Google Maps route
               </a>
-            </section>
-
-            {/* Optional custom start/return directions */}
-            <section className="info-card">
-              <h3>Custom start / return directions</h3>
-              <p className="muted">Optional — stays only in your browser.</p>
-              <div className="grid-2">
-                <label className="field">
-                  <span>Start city</span>
-                  <input
-                    type="text"
-                    value={route.origin}
-                    onChange={(e) => updateRoute({ origin: e.target.value })}
-                    placeholder="e.g., Houston, TX"
-                  />
-                  {route.origin.trim() ? (
-                    <a className="btn btn-soft" href={dirUrl(route.origin.trim(), data.hotels[0].address)} target="_blank" rel="noopener noreferrer">
-                      <Navigation aria-hidden="true" /> Route to Homewood NOLA
-                    </a>
-                  ) : null}
-                </label>
-                <label className="field">
-                  <span>Return / onward city</span>
-                  <input
-                    type="text"
-                    value={route.returnDest}
-                    onChange={(e) => updateRoute({ returnDest: e.target.value })}
-                    placeholder="e.g., Dallas, TX"
-                  />
-                  {route.returnDest.trim() ? (
-                    <a className="btn btn-soft" href={dirUrl(data.hotels[1].address, route.returnDest.trim())} target="_blank" rel="noopener noreferrer">
-                      <Navigation aria-hidden="true" /> Route from Hampton PNS
-                    </a>
-                  ) : null}
-                </label>
-              </div>
             </section>
 
             {/* Search & filters */}
             <div className="filter-panel">
-              <div className="search-wrap">
+              <label className="search-label" htmlFor="map-search-input">Search map locations</label>
+              <div className="search-wrap is-prominent">
                 <Search aria-hidden="true" />
                 <input
+                  id="map-search-input"
                   type="search"
                   value={mapQuery}
                   onChange={(e) => setMapQuery(e.target.value)}
-                  placeholder="Search places, hotels, parking, piers…"
+                  placeholder="Type a place, hotel, parking garage, pier, park…"
                   aria-label="Search map places"
                 />
                 {mapQuery ? (
@@ -920,7 +1268,7 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
               </div>
 
               <div className="result-meta">
-                <span>{filteredPlaces.length} location{filteredPlaces.length === 1 ? "" : "s"}</span>
+                <span>Showing {filteredPlaces.length} of {data.mapPlaces.length}</span>
                 {hasMapFilter ? (
                   <button
                     type="button"
@@ -961,9 +1309,18 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                         ) : null}
                       </div>
                       <h3>{p.name}</h3>
-                      <p className="place-meta">
-                        {p.location} · {p.distanceNote}{p.timeNeeded ? ` · ${p.timeNeeded}` : ""}
-                      </p>
+                      <div className="timing-stack">
+                        <p className="dist-badge">
+                          <Navigation aria-hidden="true" />
+                          <span><strong>From hotel:</strong> {p.fromHotel}</span>
+                        </p>
+                        {p.stayTime ? (
+                          <p className="dist-badge is-stay">
+                            <Clock aria-hidden="true" />
+                            <span><strong>Time there:</strong> {p.stayTime}</span>
+                          </p>
+                        ) : null}
+                      </div>
                       <p className="place-sub"><MapPin className="ico-in" aria-hidden="true" /> {p.address}</p>
                       <p>{p.blurb}</p>
                       <div className="btn-row">
@@ -988,7 +1345,7 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
               </section>
             ) : (
               <div className="empty-state">
-                <p>No locations match that search and filter.</p>
+                <p>No locations match “{mapQuery}”.</p>
                 <button
                   type="button"
                   className="btn btn-soft"
@@ -1002,16 +1359,52 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                 </button>
               </div>
             )}
+
+            {/* Optional custom start/return directions */}
+            <section className="info-card">
+              <h3>Custom start / return directions</h3>
+              <p className="muted">Optional — stays only in your browser.</p>
+              <div className="grid-2">
+                <label className="field">
+                  <span>Start city</span>
+                  <input
+                    type="text"
+                    value={route.origin}
+                    onChange={(e) => updateRoute({ origin: e.target.value })}
+                    placeholder="e.g., Houston, TX"
+                  />
+                  {route.origin.trim() ? (
+                    <a className="btn btn-soft" href={dirUrl(route.origin.trim(), data.hotels[0].address)} target="_blank" rel="noopener noreferrer">
+                      <Navigation aria-hidden="true" /> Route to Homewood NOLA
+                    </a>
+                  ) : null}
+                </label>
+                <label className="field">
+                  <span>Return / onward city</span>
+                  <input
+                    type="text"
+                    value={route.returnDest}
+                    onChange={(e) => updateRoute({ returnDest: e.target.value })}
+                    placeholder="e.g., Dallas, TX"
+                  />
+                  {route.returnDest.trim() ? (
+                    <a className="btn btn-soft" href={dirUrl(data.hotels[1].address, route.returnDest.trim())} target="_blank" rel="noopener noreferrer">
+                      <Navigation aria-hidden="true" /> Route from Hampton PNS
+                    </a>
+                  ) : null}
+                </label>
+              </div>
+            </section>
           </div>
         ) : null}
 
         {/* ==================== REMINDERS ==================== */}
         {tab === "reminders" ? (
-          <div className="stack">
+          <div key="reminders" className="stack view-in">
             <section className="page-head-simple">
               <span className="kicker">Clothes · Food · Steamboat · Leaving · Hotels</span>
               <h1>Reminders</h1>
-              <p className="muted">Quick reference sections — no checklists or clutter.</p>
+              <p className="muted">Quick festive reference cards — no checklists or clutter.</p>
             </section>
 
             <section className="grid-2">
@@ -1040,7 +1433,6 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
               ))}
             </section>
 
-            {/* Compact Hotel Info Cards */}
             <section className="section">
               <div className="sec-head">
                 <h2>Hotel quick info</h2>
@@ -1095,7 +1487,6 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
               </div>
             </section>
 
-            {/* Collapsible Sources & Credits */}
             <details className="sources-fold">
               <summary>
                 <span>Sources &amp; Wikimedia Commons credits (checked {data.lastChecked})</span>
@@ -1142,6 +1533,20 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
           photo={activeEvent.photoId ? photoMap[activeEvent.photoId] : undefined}
           onClose={() => setActiveEvent(null)}
           onJump={jumpToTarget}
+        />
+      ) : null}
+
+      {/* GLOBAL SEARCH MODAL */}
+      {searchOpen ? (
+        <GlobalSearchModal
+          data={data}
+          onClose={() => setSearchOpen(false)}
+          onJumpPlace={jumpToTarget}
+          onJumpEvent={(targetDay, ev) => {
+            setDayId(targetDay);
+            setTab("calendar");
+            openEventSheet(ev);
+          }}
         />
       ) : null}
 
