@@ -963,18 +963,6 @@
 .src-links svg { width: 12px; height: 12px; }
 .credit-list { margin: 0; padding-left: 18px; font-size: 12px; color: var(--muted); display: grid; gap: 3px; }
 
-/* Frosted ice-blue snowflakes in light mode so they pop unmistakably over cream */
-.app .snowflake {
-  color: #5caad4;
-  text-shadow: 0 0 8px rgba(255, 255, 255, 0.95), 0 1px 3px rgba(14, 52, 92, 0.22);
-}
-@media (prefers-color-scheme: dark) {
-  .app .snowflake {
-    color: rgba(255, 255, 255, 0.9);
-    text-shadow: 0 0 8px rgba(145, 220, 255, 0.78);
-  }
-}
-
 @media (max-width: 640px) {
   .countdown-chip { display: none; }
   .sheet-actions { grid-template-columns: 1fr; }
