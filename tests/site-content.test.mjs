@@ -91,6 +91,11 @@ test("uses phone-first 5 tabs (Home, Calendar, Food, Map, Reminders) with no che
   assert.match(dash, /Time there:/);
   assert.match(dash, /holiday-audio/);
   assert.match(dash, /snow-layer/);
+  assert.match(dash, /snow-burst/);
+  assert.match(dash, /triggerSnowBurst/);
+  assert.match(dash, /Let it snow!/);
+  assert.match(dash, /parseProximity/);
+  assert.match(dash, /Closest first/);
   assert.match(dash, /fairy-strand/);
   assert.match(dash, /remHits/);
   assert.match(dash, /View location in Map/);
@@ -99,19 +104,29 @@ test("uses phone-first 5 tabs (Home, Calendar, Food, Map, Reminders) with no che
   assert.match(dash, /aria-label="Search map places"/);
 
   // Food genres & added cuisines
-  for (const genre of ["Indian", "Mexican", "Italian", "Vegan", "Mediterranean", "Ethiopian", "Pizza", "Cafe", "Grocery"]) {
+  for (const genre of ["Indian", "Mexican", "Italian", "Vegan", "Mediterranean", "Ethiopian", "Asian", "Pizza", "Cafe", "Grocery"]) {
     assert.ok(data.includes(`genre: "${genre}"`), `missing genre ${genre}`);
   }
   const foodCount = [...data.matchAll(/id:\s*"fd-[^"]+"/g)].length;
   const mapCount = [...data.matchAll(/id:\s*"mp-[^"]+"/g)].length;
-  assert.ok(foodCount >= 44, `expected >= 44 food spots, got ${foodCount}`);
-  assert.ok(mapCount >= 36, `expected >= 36 map places, got ${mapCount}`);
+  assert.ok(foodCount >= 64, `expected >= 64 food spots, got ${foodCount}`);
+  assert.ok(mapCount >= 56, `expected >= 56 map places, got ${mapCount}`);
   assert.match(data, /relatedLinks:\s*\[/);
   assert.match(data, /fromHotel:\s*"/);
   assert.match(data, /stayTime:\s*"/);
   for (const spot of [
     "Namaste NOLA",
     "Saffron NOLA",
+    "Aroma Indian Cuisine",
+    "Thaihey NOLA",
+    "Budsi's Authentic Thai",
+    "Felipe's Taqueria",
+    "The Velvet Cactus",
+    "1000 Figs",
+    "Anatolia Mediterranean",
+    "I-Tal Garden",
+    "Lamara Coffee & Kitchen",
+    "Angelo Brocato",
     "El Gato Negro",
     "Juan's Flying Burrito",
     "Barracuda",
@@ -123,9 +138,39 @@ test("uses phone-first 5 tabs (Home, Calendar, Food, Map, Reminders) with no che
     "Sky's Pizza Pie",
     "Louis Armstrong Park",
     "French Market",
+    "Historic New Orleans Collection",
+    "Audubon Aquarium",
+    "Audubon Park",
+    "Audubon Zoo",
+    "Crescent Park",
+    "Backstreet Cultural Museum",
+    "Music Box Village",
+    "Newcomb Art Museum",
+    "Lafitte's Blacksmith Shop",
+    "Botanical Garden & Storyland",
+    "Casino Beach",
+    "Shoreline Park",
+    "Downtown Palafox Street",
+    "Plaza Ferdinand VII",
+    "Blue Wahoos Stadium",
+    "Bruce Beach Park",
+    "Bay Bluffs Preserve",
+    "Big Lagoon State Park",
+    "Tarkiln Bayou Preserve",
+    "Perdido Key State Park",
     "Johnson Beach",
     "Pensacola Museum of Art",
     "Taste of India",
+    "Agapi Bistro + Garden",
+    "Jordan Valley Restaurant",
+    "Levant Mediterranean Grill",
+    "In & Out Kitchen",
+    "SaBai on Jefferson",
+    "Siam Thai Cuisine",
+    "Momotaro Ramen",
+    "O'Zone Pizza Pub",
+    "Lamonte Gelato",
+    "Craft Gourmet Bakery",
     "Cactus Flower Cafe",
     "Cactus Cantina",
     "Pedro's Tacos",

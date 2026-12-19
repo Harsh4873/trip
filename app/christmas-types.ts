@@ -102,6 +102,7 @@ export type FoodGenre =
   | "Vegan"
   | "Mediterranean"
   | "Ethiopian"
+  | "Asian"
   | "Pizza"
   | "Cafe"
   | "Grocery"
