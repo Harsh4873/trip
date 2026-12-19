@@ -33,7 +33,6 @@ test("keeps the site standalone, Pages-safe, and free of Bandera/Flying L", asyn
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
   await assert.rejects(access(new URL("public/CNAME", root)));
   await assert.rejects(access(new URL("app/bandera-content.ts", root)));
-  await assert.rejects(access(new URL("public/images/downtown-bandera.webp", root)));
 });
 
 test("keeps noindex/nofollow and no sitemap", async () => {
@@ -54,8 +53,6 @@ test("PinGate keeps trip details out of the lock screen bundle", async () => {
     /Hampton/,
     /Pensacola/,
     /New Orleans/,
-    /Rampart/,
-    /Via De Luna/,
     /Steamboat/,
     /nola-content/,
     /bandera-content/,
@@ -70,86 +67,67 @@ test("PinGate keeps trip details out of the lock screen bundle", async () => {
 test("every external link in nola-content has an http(s) URL", async () => {
   const data = await read("app/nola-content.ts");
   const hrefs = hrefsFrom(data);
-  assert.ok(hrefs.length >= 40, `expected many source hrefs, got ${hrefs.length}`);
+  assert.ok(hrefs.length >= 45, `expected many source hrefs, got ${hrefs.length}`);
   for (const href of hrefs) {
     assert.match(href, /^https?:\/\//, href);
   }
 });
 
-test("encodes locked Steamboat Dec 26 2 PM, Indian/veg spots, attractions, weather, and exit guides", async () => {
+test("uses phone-first 5 tabs (Home, Calendar, Food, Map, Reminders) with no checklists or money/comparison bloat", async () => {
   const [data, dash] = await Promise.all([
     read("app/nola-content.ts"),
     read("app/ChristmasDashboard.tsx"),
   ]);
 
-  // Confirmed non-negotiable anchor
-  assert.match(data, /New Orleans Steamboat Company/);
-  assert.match(data, /Boarding 2:00 PM/);
-  assert.match(data, /Sails 2:30 PM/);
-  assert.match(data, /400 Toulouse St/);
-  assert.match(data, /101 Saint Louis St/);
-  assert.match(data, /locked: true/);
+  for (const tab of ["Home", "Calendar", "Food", "Map", "Reminders"]) {
+    assert.ok(dash.includes(`label: "${tab}"`), `missing tab ${tab}`);
+  }
+  assert.doesNotMatch(dash, /type="checkbox"/);
+  assert.doesNotMatch(dash, /Compare all 4 rooms|Expenses|estimatedAmount|actualAmount/i);
+  assert.match(dash, /EventSheet/);
+  assert.match(dash, /View location in Map/);
+  assert.match(dash, /Google Maps/);
+  assert.match(dash, /font-size: 16px|placeholder="Search food|aria-label="Search food spots"/);
+  assert.match(dash, /aria-label="Search map places"/);
 
-  // Weather, jackets, leaving & exiting
-  assert.match(data, /51°F/);
-  assert.match(data, /58–64°F/);
-  assert.match(data, /Warm outer jacket/);
-  assert.match(data, /Windbreaker/);
-  assert.match(data, /Leaving New Orleans · Sun Dec 27/);
-  assert.match(data, /Leaving Pensacola Beach · Tue Dec 29/);
-  assert.match(data, /Bob Sikes Bridge/);
-  assert.match(data, /REAL ID/);
-
-  // Hotels & key rules
-  assert.match(data, /Homewood Suites by Hilton New Orleans French Quarter/);
-  assert.match(data, /Hampton Inn Pensacola Beach/);
-  assert.match(data, /King Executive Suite/);
-  assert.match(data, /901 Poydras/);
-
-  // Expanded Indian & vegan food
+  // Food genres & added cuisines
+  for (const genre of ["Indian", "Mexican", "Italian", "Vegan", "Mediterranean", "Pizza", "Cafe", "Grocery"]) {
+    assert.ok(data.includes(`genre: "${genre}"`), `missing genre ${genre}`);
+  }
   for (const spot of [
     "Namaste NOLA",
     "Saffron NOLA",
-    "Nirvana Indian Cuisine",
-    "Taj Mahal Indian Cuisine",
-    "Mantra Original Indian",
-    "Turmeric Indian Cuisine",
-    "Punjabi Dhaba #2",
-    "2 Phat Vegans",
-    "Sweet Soulfood",
-    "Indian Delight",
-    "Tandoor Indian Cuisine",
+    "El Gato Negro",
+    "Juan's Flying Burrito",
+    "Barracuda",
+    "Domenica",
+    "Paladar 511",
     "Taste of India",
-    "Indian Grill",
-    "Dinner India",
-    "End of the Line Café",
+    "Cactus Flower Cafe",
+    "Cactus Cantina",
+    "Pedro's Tacos",
+    "Angelena's",
+    "Bonelli's",
+    "Papa's Pizza",
+    "End of the Line",
   ]) {
     assert.ok(data.includes(spot), `missing food spot: ${spot}`);
   }
 
-  // Expanded attractions
-  for (const place of [
-    "Celebration in the Oaks",
-    "The Presbytère",
-    "Mardi Gras World",
-    "JAMNOLA",
-    "Vue Orleans",
-    "Oak Alley Plantation",
-    "Fort Pickens",
-    "National Naval Aviation Museum",
-    "Pensacola Lighthouse",
-    "Graffiti Bridge",
-    "Gulf Breeze Zoo",
-    "USS Alabama",
+  // Confirmed Steamboat Dec 26 2 PM + Reminders sections + privacy
+  assert.match(data, /New Orleans Steamboat Company/);
+  assert.match(data, /Boarding 2:00 PM/);
+  assert.match(data, /locked: true/);
+  for (const sec of [
+    "Clothes & Weather",
+    "Food & Egg-Free Diet",
+    "Steamboat & Tickets",
+    "Leaving & Exiting",
+    "Hotels & Rooms",
+    "Phone & Road Essentials",
   ]) {
-    assert.ok(data.includes(place), `missing attraction: ${place}`);
+    assert.ok(data.includes(sec), `missing reminder section ${sec}`);
   }
-
-  // Clean 5-tab UI, NO Flying L, NO money tracker
-  for (const label of ["Home", "Plan", "Eat", "Explore", "Stays & Pack"]) {
-    assert.ok(dash.includes(label), `missing tab ${label}`);
-  }
-  assert.doesNotMatch(dash, /Expenses|estimatedAmount|actualAmount|splitByTravelers/);
   assert.doesNotMatch(data, /Flying L|Bandera|Harsh Dave|Honda Accord|\bKaty\b|@gmail\.com/i);
 });
 

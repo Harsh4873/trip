@@ -25,13 +25,12 @@ export type HotelRoomCard = {
   view: string;
   balcony: string;
   kitchen: string;
-  sizeAndOcc: string;
-  highlights: string[];
   caveat?: string;
 };
 
 export type HotelInfo = {
   id: StopId;
+  mapPlaceId: string;
   stopBadge: string;
   city: string;
   propertyName: string;
@@ -40,26 +39,24 @@ export type HotelInfo = {
   phone: string;
   email: string;
   bookingUrl: string;
-  roomsUrl: string;
   dates: string;
   checkIn: string;
   checkOut: string;
   photoId: string;
-  photoNote: string;
   tagline: string;
   breakfast: string;
   parking: string;
-  included: string[];
   goodToKnow: string[];
   notBookedNote?: { title: string; body: string; source: SourceLink };
   rooms: HotelRoomCard[];
 };
 
-export type PlanItem = {
+export type CalendarEvent = {
   id: string;
   time: string;
   title: string;
-  kind: "anchor" | "exit" | "drive" | "food" | "fun" | "hotel" | "pack";
+  locationLabel: string;
+  kind: "anchor" | "exit" | "drive" | "food" | "fun" | "hotel" | "prep";
   statusBadge?: string;
   locked?: boolean;
   summary: string;
@@ -69,9 +66,12 @@ export type PlanItem = {
   photoId?: string;
   mapQuery?: string;
   link?: SourceLink;
+  /** Jump inside the app when clicking the event sheet's location link */
+  targetTab?: "map" | "food" | "reminders";
+  targetId?: string;
 };
 
-export type PlanDay = {
+export type CalendarDay = {
   id: "fri" | "sat" | "sun" | "mon" | "tue";
   shortDate: string;
   weekday: string;
@@ -81,17 +81,26 @@ export type PlanDay = {
   photoId: string;
   weatherLine: string;
   wearLine: string;
-  items: PlanItem[];
+  items: CalendarEvent[];
 };
 
-export type FoodCategory = "indian" | "vegan" | "nola" | "en-route" | "pensacola" | "groceries";
+export type FoodArea = "nola" | "en-route" | "pensacola" | "groceries";
+export type FoodGenre =
+  | "Indian"
+  | "Mexican"
+  | "Italian"
+  | "Vegan"
+  | "Mediterranean"
+  | "Pizza"
+  | "Cafe"
+  | "Grocery"
+  | "Road Stop";
 
 export type FoodSpot = {
   id: string;
   name: string;
-  area: "nola" | "en-route" | "pensacola" | "groceries";
-  isIndian?: boolean;
-  isVegan?: boolean;
+  area: FoodArea;
+  genre: FoodGenre;
   kind: string;
   address: string;
   phone?: string;
@@ -106,37 +115,35 @@ export type FoodSpot = {
   sources: SourceLink[];
 };
 
-export type AttractionCategory = "nola" | "river" | "pensacola" | "drive";
+export type MapArea = "nola" | "river" | "pensacola" | "drive";
+export type MapKind = "Attraction" | "Hotel" | "Parking" | "Beach & Park" | "Museum" | "River";
 
-export type AttractionSpot = {
+export type MapPlace = {
   id: string;
   name: string;
-  category: AttractionCategory;
+  area: MapArea;
+  kind: MapKind;
   location: string;
+  address: string;
   distanceNote: string;
-  timeNeeded: string;
+  timeNeeded?: string;
   holidayPill: string;
   closedOnTrip?: boolean;
   lockedAnchor?: boolean;
   blurb: string;
   photoId?: string;
   mapQuery: string;
-  source: SourceLink;
+  phone?: string;
+  source?: SourceLink;
 };
 
-export type PackCategory = {
+export type ReminderSection = {
   id: string;
   title: string;
   badge: string;
-  items: { id: string; text: string; priority?: boolean }[];
-};
-
-export type ExitSweep = {
-  id: StopId;
-  title: string;
-  when: string;
-  routeNote: string;
-  steps: { id: string; text: string }[];
+  tone: "gold" | "ocean" | "navy" | "teal";
+  subtitle: string;
+  items: { title: string; detail: string }[];
 };
 
 export type WeatherOutlook = {
@@ -174,15 +181,18 @@ export type TripGuideData = {
     source: SourceLink;
   };
   weatherOutlooks: WeatherOutlook[];
-  packingCategories: PackCategory[];
-  exitSweeps: ExitSweep[];
   hotels: HotelInfo[];
-  days: PlanDay[];
-  nolaQuickMeals: string[];
-  pensacolaQuickSnacks: string[];
+  days: CalendarDay[];
   foodSpots: FoodSpot[];
-  attractions: AttractionSpot[];
-  nolaGarages: { name: string; address: string; walk: string; note: string }[];
+  mapPlaces: MapPlace[];
+  reminders: ReminderSection[];
+  transfer: {
+    title: string;
+    windowLine: string;
+    osrmLine: string;
+    tollNote: string;
+    mapsUrl: string;
+  };
   photos: PhotoAsset[];
   sources: { group: string; links: SourceLink[] }[];
 };

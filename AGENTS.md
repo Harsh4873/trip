@@ -1,16 +1,16 @@
 # Trip Roadbook Maintenance
 
-Trip is the owner's private, PIN-gated travel guide published at `https://harsh.bet/trip/` (base path `/trip/`).
+Trip is the owner's private, PIN-gated, phone-first travel guide published at `https://harsh.bet/trip/` (base path `/trip/`).
 
 ## Product Boundary
 
 - Trip lives on `main` and exports statically via Next.js (`npm run build:pages`) to `out/`.
 - `app/PinGate.tsx` renders only a lock screen in `out/index.html` and lazy-loads `app/TripPlanner.tsx` after PIN unlock (`"6002"`). Unlock state is remembered in `localStorage` so invited travelers stay signed in until clicking Lock.
 - Never inline hotel names, itineraries, addresses, restaurants, attractions, or trip notes into `out/index.html`, `app/layout.tsx`, `app/page.tsx`, or `app/PinGate.tsx`.
-- Retired Bandera / Flying L Ranch content stays removed. Keep this app focused on the Christmas Road Trip 2026 (New Orleans + Pensacola Beach) without expense/budget trackers.
+- Retired Bandera / Flying L Ranch content, expense/budget trackers, room-comparison matrices, and interactive checklists stay removed.
+- Five phone-first tabs: **Home**, **Calendar** (Google Calendar-style tap-to-expand event sheet linking to Map/Food/Reminders and Google Maps), **Food** (search + location + cuisine genre filters), **Map** (search + area + type filters + Google Maps links), and **Reminders** (sectioned cards for Clothes & Weather, Food & Diet, Steamboat & Tickets, Leaving & Exiting, Hotels & Rooms, and Phone & Road).
 - Keep `noindex,nofollow`, `public/robots.txt` (`Disallow: /`), no `sitemap.xml`, and no `CNAME` inside `out/`.
-- Client-side packing, exit-sweep, and optional start/return city inputs stay in `localStorage` only.
-- All photos in `public/images/` must carry verified reusable licenses and Wikimedia Commons credits. Label illustrative photos clearly so they are not mistaken for exact assigned hotel rooms or dishes.
+- All photos in `public/images/` must carry verified reusable licenses and Wikimedia Commons credits. Label illustrative photos clearly.
 
 ## Verification
 
