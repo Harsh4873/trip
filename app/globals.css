@@ -276,6 +276,34 @@ body.access-locked { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pin-glow, .pin-slots.has-error, .pin-slot i { animation: none; }
+  .pin-glow, .pin-slots.has-error, .pin-slot i, .snowflake { animation: none !important; }
+  .snow-layer { display: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+
+/* ====== Subtle Falling Snow Layer ====== */
+.snow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+.snowflake {
+  position: absolute;
+  top: -12px;
+  left: calc((var(--i, 0) * 5.3% + 2%));
+  width: calc(3px + (var(--i, 0) % 4) * 1.6px);
+  height: calc(3px + (var(--i, 0) % 4) * 1.6px);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+  opacity: 0.55;
+  animation: snowfall calc(9s + (var(--i, 0) % 5) * 2.2s) linear infinite;
+  animation-delay: calc((var(--i, 0) % 9) * -1.4s);
+}
+@keyframes snowfall {
+  0% { transform: translate3d(0, -16px, 0); }
+  50% { transform: translate3d(18px, 52vh, 0); }
+  100% { transform: translate3d(-14px, 104vh, 0); }
 }

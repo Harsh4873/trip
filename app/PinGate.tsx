@@ -1,8 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Compass, LockKeyhole, Sparkles } from "lucide-react";
+import { Compass, LockKeyhole, Snowflake } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { playChime } from "./holiday-audio";
 
 const TripPlanner = dynamic(() => import("./TripPlanner"));
 
@@ -45,6 +46,7 @@ export default function PinGate() {
       } catch {
         // Still unlock for this session if storage is blocked.
       }
+      playChime("unlock", true);
       document.body.classList.remove("access-locked");
       setError("");
       setUnlocked(true);
@@ -74,6 +76,11 @@ export default function PinGate() {
 
   return (
     <main className="pin-page">
+      <div className="snow-layer" aria-hidden="true">
+        {Array.from({ length: 18 }).map((_, i) => (
+          <i key={i} className="snowflake" style={{ ["--i" as string]: i }} />
+        ))}
+      </div>
       <div className="pin-glow pin-glow-a" aria-hidden="true" />
       <div className="pin-glow pin-glow-b" aria-hidden="true" />
       <div className="pin-glow pin-glow-c" aria-hidden="true" />
@@ -84,11 +91,11 @@ export default function PinGate() {
             <Compass aria-hidden="true" />
           </div>
           <span className="pin-pill">
-            <Sparkles aria-hidden="true" /> Private roadbook
+            <Snowflake aria-hidden="true" /> Holiday roadbook
           </span>
         </div>
 
-        <h1 id="pin-title">Ready to roll?</h1>
+        <h1 id="pin-title">Happy Holidays!</h1>
         <p className="pin-sub">
           Enter your 4-digit passcode once — this device stays unlocked so you won’t need to sign in again.
         </p>

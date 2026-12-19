@@ -85,15 +85,30 @@ test("uses phone-first 5 tabs (Home, Calendar, Food, Map, Reminders) with no che
   assert.doesNotMatch(dash, /type="checkbox"/);
   assert.doesNotMatch(dash, /Compare all 4 rooms|Expenses|estimatedAmount|actualAmount/i);
   assert.match(dash, /EventSheet/);
+  assert.match(dash, /GlobalSearchModal/);
+  assert.match(dash, /Search entire trip/);
+  assert.match(dash, /From hotel:/);
+  assert.match(dash, /Time there:/);
+  assert.match(dash, /holiday-audio/);
+  assert.match(dash, /snow-layer/);
+  assert.match(dash, /fairy-strand/);
+  assert.match(dash, /remHits/);
   assert.match(dash, /View location in Map/);
   assert.match(dash, /Google Maps/);
-  assert.match(dash, /font-size: 16px|placeholder="Search food|aria-label="Search food spots"/);
+  assert.match(dash, /aria-label="Search food spots"/);
   assert.match(dash, /aria-label="Search map places"/);
 
   // Food genres & added cuisines
-  for (const genre of ["Indian", "Mexican", "Italian", "Vegan", "Mediterranean", "Pizza", "Cafe", "Grocery"]) {
+  for (const genre of ["Indian", "Mexican", "Italian", "Vegan", "Mediterranean", "Ethiopian", "Pizza", "Cafe", "Grocery"]) {
     assert.ok(data.includes(`genre: "${genre}"`), `missing genre ${genre}`);
   }
+  const foodCount = [...data.matchAll(/id:\s*"fd-[^"]+"/g)].length;
+  const mapCount = [...data.matchAll(/id:\s*"mp-[^"]+"/g)].length;
+  assert.ok(foodCount >= 44, `expected >= 44 food spots, got ${foodCount}`);
+  assert.ok(mapCount >= 36, `expected >= 36 map places, got ${mapCount}`);
+  assert.match(data, /relatedLinks:\s*\[/);
+  assert.match(data, /fromHotel:\s*"/);
+  assert.match(data, /stayTime:\s*"/);
   for (const spot of [
     "Namaste NOLA",
     "Saffron NOLA",
@@ -102,6 +117,14 @@ test("uses phone-first 5 tabs (Home, Calendar, Food, Map, Reminders) with no che
     "Barracuda",
     "Domenica",
     "Paladar 511",
+    "Breads on Oak",
+    "Shaya",
+    "Café Abyssinia",
+    "Sky's Pizza Pie",
+    "Louis Armstrong Park",
+    "French Market",
+    "Johnson Beach",
+    "Pensacola Museum of Art",
     "Taste of India",
     "Cactus Flower Cafe",
     "Cactus Cantina",
@@ -111,7 +134,7 @@ test("uses phone-first 5 tabs (Home, Calendar, Food, Map, Reminders) with no che
     "Papa's Pizza",
     "End of the Line",
   ]) {
-    assert.ok(data.includes(spot), `missing food spot: ${spot}`);
+    assert.ok(data.includes(spot), `missing spot: ${spot}`);
   }
 
   // Confirmed Steamboat Dec 26 2 PM + Reminders sections + privacy

@@ -51,6 +51,15 @@ export type HotelInfo = {
   rooms: HotelRoomCard[];
 };
 
+export type EventQuickLink = {
+  label: string;
+  /** Either an internal app jump OR an external URL (Google Maps / website) */
+  targetTab?: "map" | "food" | "reminders";
+  targetId?: string;
+  href?: string;
+  kind?: "place" | "food" | "maps" | "site";
+};
+
 export type CalendarEvent = {
   id: string;
   time: string;
@@ -66,9 +75,10 @@ export type CalendarEvent = {
   photoId?: string;
   mapQuery?: string;
   link?: SourceLink;
-  /** Jump inside the app when clicking the event sheet's location link */
   targetTab?: "map" | "food" | "reminders";
   targetId?: string;
+  /** Explicit hyperlinks for every stop mentioned in this calendar item */
+  relatedLinks: EventQuickLink[];
 };
 
 export type CalendarDay = {
@@ -91,6 +101,7 @@ export type FoodGenre =
   | "Italian"
   | "Vegan"
   | "Mediterranean"
+  | "Ethiopian"
   | "Pizza"
   | "Cafe"
   | "Grocery"
@@ -103,6 +114,8 @@ export type FoodSpot = {
   genre: FoodGenre;
   kind: string;
   address: string;
+  /** Explicitly labeled distance/time from that stop's hotel */
+  fromHotel: string;
   phone?: string;
   hours: string;
   statusPill: string;
@@ -125,8 +138,10 @@ export type MapPlace = {
   kind: MapKind;
   location: string;
   address: string;
-  distanceNote: string;
-  timeNeeded?: string;
+  /** Explicitly labeled distance/time from the hotel (or NOLA origin for I-10 stops) */
+  fromHotel: string;
+  /** Explicitly labeled time to budget at the stop itself */
+  stayTime?: string;
   holidayPill: string;
   closedOnTrip?: boolean;
   lockedAnchor?: boolean;
