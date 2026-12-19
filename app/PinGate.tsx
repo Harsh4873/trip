@@ -7,7 +7,7 @@ import type { TripId } from "./trip-types";
 
 const TripPlanner = dynamic(() => import("./TripPlanner"));
 
-const PIN_TRIPS: Record<string, TripId> = { "6002": "bandera", "3605": "nola" };
+const PIN_TRIPS: Record<string, TripId> = { "6002": "nola", "3605": "bandera" };
 const ACCESS_KEY = "trip-roadbook-unlocked";
 
 function asTripId(value: string | null): TripId | null {
@@ -64,7 +64,7 @@ export default function PinGate() {
     <main className="access-page">
       <div className="access-backdrop" aria-hidden="true">
         <div className="access-backdrop-bar">
-          <span className="access-backdrop-logo">TX</span>
+          <span className="access-backdrop-logo">TR</span>
           <span />
         </div>
         <div className="access-backdrop-hero">

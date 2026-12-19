@@ -25,6 +25,16 @@ test("static Pages export keeps the PIN shell free of itinerary content", async 
   assert.doesNotMatch(html, /2 Phat Vegans/);
   assert.doesNotMatch(html, /Steamboat Natchez/);
   assert.doesNotMatch(html, /Cajun Pride/);
+  assert.doesNotMatch(html, /Homewood Suites/);
+  assert.doesNotMatch(html, /Hampton Inn/);
+  assert.doesNotMatch(html, /Pensacola Beach/);
+  assert.doesNotMatch(html, /317 N Rampart/);
+  assert.doesNotMatch(html, /2 Via De Luna/);
+  assert.doesNotMatch(html, /MSYFRHW/);
+  assert.doesNotMatch(html, /PNSFLHX/);
+  assert.doesNotMatch(html, /Fort Pickens/);
+  assert.doesNotMatch(html, /Taste of India/);
+  assert.doesNotMatch(html, /End of the Line/);
   assert.match(html, /Enter the trip PIN|trip PIN|4-digit PIN/);
   await assert.rejects(access(new URL("out/CNAME", root)));
   await assert.rejects(access(new URL("out/sitemap.xml", root)));

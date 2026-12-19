@@ -167,7 +167,7 @@ footer .in{max-width:1180px;margin:0 auto;padding:24px 20px calc(32px + env(safe
   <span class="eyebrow">Documentation</span>
   <h1>Trip roadbook</h1>
   <p class="lede">Private, PIN-gated trip notes: a day-by-day schedule grid with food, attractions and events, every fact tied to a source.</p>
-  <div class="meta"><span class="chip">harsh.bet/trip</span><span class="chip">Updated December 11, 2026</span></div>
+  <div class="meta"><span class="chip">harsh.bet/trip</span><span class="chip">Updated December 18, 2026</span></div>
 </div>
 
 <div class="wrap">
@@ -179,10 +179,10 @@ footer .in{max-width:1180px;margin:0 auto;padding:24px 20px calc(32px + env(safe
       <h2>Overview</h2>
       <p class="sub">Trip roadbook is a private, PIN-gated set of trip notes for invited travelers. The public page is only a lock screen; the notes for a trip load after its PIN is entered.</p>
       <div class="grid">
-        <div class="card"><div class="ico" aria-hidden="true">▦</div><h4>Schedule</h4><p>A calendar time grid per day, with weather, drive notes and stay notes.</p></div>
-        <div class="card"><div class="ico" aria-hidden="true">◍</div><h4>Food</h4><p>Ranked cards with dishes, questions to ask, hours and source links.</p></div>
-        <div class="card"><div class="ico" aria-hidden="true">⌖</div><h4>Attractions</h4><p>Places grouped by how far away they are, with drive times.</p></div>
-        <div class="card"><div class="ico" aria-hidden="true">✦</div><h4>Events</h4><p>Dated events with where, what and their sources.</p></div>
+        <div class="card"><div class="ico" aria-hidden="true">▦</div><h4>Overview &amp; Itinerary</h4><p>Paired hero, live date-derived countdown, and day-by-day calendar time grid with alerts and events.</p></div>
+        <div class="card"><div class="ico" aria-hidden="true">⌂</div><h4>Hotels &amp; Rooms</h4><p>Property details, expandable room cards, feature comparison filters, and local sleeping scratchpad.</p></div>
+        <div class="card"><div class="ico" aria-hidden="true">◍</div><h4>Food &amp; Route</h4><p>Breakfast schedules, studio/no-stove grocery lists, researched restaurants, OSRM route, and parking garages.</p></div>
+        <div class="card"><div class="ico" aria-hidden="true">✓</div><h4>Expenses &amp; Checklist</h4><p>Browser-only USD tracker (auto-scaled parking estimate), interactive checklist, notes, and source links.</p></div>
       </div>
     </section>
 
@@ -193,7 +193,7 @@ footer .in{max-width:1180px;margin:0 auto;padding:24px 20px calc(32px + env(safe
         <div class="arrow" aria-hidden="true"></div>
         <div class="step"><span class="k">Load</span><b>Trip notes</b><span>Fetched as a separate bundle after unlock</span></div>
         <div class="arrow" aria-hidden="true"></div>
-        <div class="step"><span class="k">Read</span><b>Tabs</b><span>Schedule, Food, Attractions, Events</span></div>
+        <div class="step"><span class="k">Read</span><b>Dashboard</b><span>9 sections loaded only in this browser tab</span></div>
       </div>
       <ul>
         <li>Each trip has its own PIN, and a PIN opens only that trip.</li>
@@ -240,7 +240,8 @@ footer .in{max-width:1180px;margin:0 auto;padding:24px 20px calc(32px + env(safe
       <div class="note warn"><b>A privacy screen, not a vault</b><p>The PIN is checked in the browser; there is no server or account. It keeps the notes away from casual visitors and search engines. Do not put anything in the roadbook that would be harmful if seen by someone outside the trip.</p></div>
       <ul>
         <li>The lock screen's HTML contains no itinerary text; tests check the built page for that.</li>
-        <li>The unlock and the schedule view choice last only for the browser tab. Nothing is stored long-term.</li>
+        <li>Optional sleeping-plan labels, grocery checks, start/return cities, expenses, checklist progress, and notes are stored only in your browser (<code>localStorage</code>).</li>
+        <li>The unlock state lasts for the browser tab; use the Lock button to clear it.</li>
         <li>Every page is marked <code>noindex, nofollow</code>, <code>robots.txt</code> disallows the whole site, and there is no sitemap.</li>
         <li>The pages carry no personal name or personal contact details.</li>
       </ul>
