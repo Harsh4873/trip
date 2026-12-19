@@ -1,43 +1,28 @@
-# Trip roadbook
+# Trip guide
 
-Private, PIN-gated trip dashboard served at `https://harsh.bet/trip/` with base path `/trip/`.
+Private, PIN-gated trip guide for **Christmas Road Trip 2026: New Orleans, LA + Pensacola Beach, FL** (Fri, Dec 25 – Tue, Dec 29, 2026), served at `https://harsh.bet/trip/` with base path `/trip/`.
 
-- **PIN `6002`** — **Christmas Road Trip 2026: New Orleans, LA + Pensacola Beach, FL** (Fri, Dec 25 – Tue, Dec 29, 2026, Central Time).
-- **PIN `3605`** — **Bandera / Flying L Ranch** (archived Thu, Nov 26 – Sun, Nov 29, 2026 roadbook).
+Enter PIN **`6002`** once — the browser remembers unlock status in `localStorage` until you click **Lock**. The public `index.html` contains only the lock screen; all trip data and photos load lazily after unlock.
 
-Each PIN opens only its own trip. The public `index.html` contains only the lock screen; trip modules load lazily after unlock.
+## Five clean sections
 
-## Christmas Road Trip 2026 Dashboard
+1. **Home** — Vibrant photo mosaic hero, live countdown, confirmed **Sat Dec 26 · 2:00 PM New Orleans Steamboat Company** anchor card, **Weather & what to wear** strip (live NWS Dec 25 forecast + late-Dec climate norms), 5-day photo jump strip, and hotel snapshots.
+2. **Plan** — Airy photo-forward day cards (`Fri 25 · Sat 26 · Sun 27 · Mon 28 · Tue 29`) with per-day weather and jacket tips, locked 2:00 PM Steamboat anchor, and timed **Leaving & Exiting** steps for Dec 27 and Dec 29.
+3. **Eat** — Photo-rich **egg-free vegetarian & Indian** guide (7 New Orleans Indian spots, 3 Pensacola Indian spots, I-10 stops, vegan cafes, and groceries) plus quick 2-burner vs. no-stove meal ideas.
+4. **Explore** — Photo gallery of attractions across New Orleans, the Mississippi River, Pensacola Beach, Pensacola, and I-10 drive stops with holiday open/closed pills and one-tap Maps links.
+5. **Stays & Pack** — Scannable hotel & room cards, **Leaving & Exiting checklists**, **Packing list (jackets & cold-weather layers first)**, optional custom Maps origin/return links, nearby NOLA self-park garages, and collapsible sources & Wikimedia Commons credits.
 
-Nine responsive sections styled with a unified neutral background, New Orleans navy/brass accents, and Pensacola Beach ocean/sea-glass accents:
+No budget/money tracker. All Bandera / Flying L Ranch files are removed.
 
-1. **Overview** — Paired city/beach hero, live date-derived countdown, key trip stats, stovetop vs. no-stovetop highlight, destination cards, 5-day timeline, and NWS weather snapshot.
-2. **Itinerary** — Interactive time-grid calendar (Day view on phones, Day / 5 days toggle on desktop) with detail sheets, holiday closure alerts, and dated events.
-3. **Hotels** — Dedicated stop panels for Homewood Suites French Quarter (`MSYFRHW`) and Hampton Inn Pensacola Beach (`PNSFLHX`) with expandable room cards, Included vs. Paid breakdowns, official Hilton links, click-to-copy addresses, and provenance notes.
-4. **Rooms** — Side-by-side 4-room comparison with feature filter chips, property matrix, and optional browser-only sleeping-plan scratchpad (default Unassigned).
-5. **Food** — Egg-free vegetarian dietary guide, breakfast schedules (up to 20 guest-breakfasts), checkable studio/no-stove grocery lists, 2-burner meal ideas, and researched restaurants/markets across NOLA, I-10 en route, and Pensacola.
-6. **Route & Map** — Optional editable start/return fields (blank by default), Dec 27 transfer window with OSRM estimate, Bob Sikes Bridge cashless toll info, I-10 stops, nearby NOLA self-parking garages, and Gulf Coast distances.
-7. **Expenses** — Local USD tracker pre-seeded only with the editable parking estimate (`$160` for 1 car; vehicle count recalculates transparently) and Bob Sikes toll (`$1`), optional ÷5 toggle, and custom lines.
-8. **Checklist** — 18 interactive phase-filterable items saved in `localStorage`, plus custom item entry.
-9. **Notes** — Local notes scratchpad, verification status matrix, categorized sources, photo credits/gaps, and privacy notice.
-
-## Local development
+## Development
 
 Requires Node.js 22.13 or newer.
 
 ```bash
 npm ci
-npm run dev
 npm test
 npm run lint
 npm run build:pages
 ```
 
-`build:pages` exports statically with `basePath: "/trip"` into `out/` and fails if a `CNAME` enters the artifact.
-
-## Privacy and indexing
-
-- `<meta name="robots" content="noindex,nofollow">`
-- `public/robots.txt` disallows `/`
-- No `sitemap.xml` and no personal names, home addresses, confirmation numbers, payment info, or account IDs in source.
-- See `AGENTS.md` for publishing and verification rules.
+See [AGENTS.md](AGENTS.md) for deployment and privacy rules.

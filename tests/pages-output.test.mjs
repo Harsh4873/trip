@@ -14,28 +14,30 @@ test("static Pages export keeps the PIN shell free of itinerary content", async 
 
   const html = await readFile(new URL("out/index.html", root), "utf8");
   assert.match(html, /noindex,nofollow|noindex, nofollow|noindex/);
-  assert.doesNotMatch(html, /Vegetarian Pasta/);
-  assert.doesNotMatch(html, /Dickens on Main/);
-  assert.doesNotMatch(html, /Menupix/);
-  assert.doesNotMatch(html, /Pap's Italian Grill/);
-  assert.doesNotMatch(html, /Flying L Dr/);
-  assert.doesNotMatch(html, /College Station/);
-  assert.doesNotMatch(html, /Cafe du Monde/);
-  assert.doesNotMatch(html, /Celebration in the Oaks/);
-  assert.doesNotMatch(html, /2 Phat Vegans/);
-  assert.doesNotMatch(html, /Steamboat Natchez/);
-  assert.doesNotMatch(html, /Cajun Pride/);
-  assert.doesNotMatch(html, /Homewood Suites/);
-  assert.doesNotMatch(html, /Hampton Inn/);
-  assert.doesNotMatch(html, /Pensacola Beach/);
-  assert.doesNotMatch(html, /317 N Rampart/);
-  assert.doesNotMatch(html, /2 Via De Luna/);
-  assert.doesNotMatch(html, /MSYFRHW/);
-  assert.doesNotMatch(html, /PNSFLHX/);
-  assert.doesNotMatch(html, /Fort Pickens/);
-  assert.doesNotMatch(html, /Taste of India/);
-  assert.doesNotMatch(html, /End of the Line/);
-  assert.match(html, /Enter the trip PIN|trip PIN|4-digit PIN/);
+  for (const leaked of [
+    /Flying L/,
+    /Bandera/,
+    /Homewood Suites/,
+    /Hampton Inn/,
+    /Pensacola Beach/,
+    /New Orleans/,
+    /317 N Rampart/,
+    /2 Via De Luna/,
+    /MSYFRHW/,
+    /PNSFLHX/,
+    /Steamboat/,
+    /Cafe du Monde/,
+    /Celebration in the Oaks/,
+    /Fort Pickens/,
+    /Taste of India/,
+    /End of the Line/,
+    /Saffron NOLA/,
+    /Nirvana/,
+    /6002/,
+  ]) {
+    assert.doesNotMatch(html, leaked);
+  }
+  assert.match(html, /Ready to roll|4-digit|passcode|PIN/i);
   await assert.rejects(access(new URL("out/CNAME", root)));
   await assert.rejects(access(new URL("out/sitemap.xml", root)));
 });
