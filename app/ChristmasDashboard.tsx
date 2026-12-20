@@ -130,8 +130,8 @@ function parseProximity(fromHotel: string): ProximityInfo {
   const s = fromHotel.toLowerCase();
   const hotelTag = s.includes("homewood")
     ? "from Homewood"
-    : s.includes("hampton")
-      ? "from Hampton"
+    : s.includes("portofino")
+      ? "from Portofino"
       : s.includes("base")
         ? "Your hotel"
         : "I-10 route";
@@ -1503,7 +1503,7 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                   />
                   {route.returnDest.trim() ? (
                     <a className="btn btn-soft" href={dirUrl(data.hotels[1].address, route.returnDest.trim())} target="_blank" rel="noopener noreferrer">
-                      <Navigation aria-hidden="true" /> Route from Hampton PNS
+                      <Navigation aria-hidden="true" /> Route from Portofino
                     </a>
                   ) : null}
                 </label>
@@ -1568,11 +1568,13 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                       <a className="btn btn-soft" href={telHref(h.phone)}>
                         <Phone aria-hidden="true" /> Call
                       </a>
-                      <a className="btn btn-soft" href={`mailto:${h.email}`}>
-                        <Mail aria-hidden="true" /> Email
-                      </a>
+                      {h.email ? (
+                        <a className="btn btn-soft" href={`mailto:${h.email}`}>
+                          <Mail aria-hidden="true" /> Email
+                        </a>
+                      ) : null}
                       <a className="btn btn-primary" href={h.bookingUrl} target="_blank" rel="noopener noreferrer">
-                        Hilton <ExternalLink aria-hidden="true" />
+                        {h.bookingLabel ?? "Booking"} <ExternalLink aria-hidden="true" />
                       </a>
                     </div>
                     {h.notBookedNote ? (
