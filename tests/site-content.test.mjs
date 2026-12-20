@@ -51,6 +51,7 @@ test("PinGate keeps trip details out of the lock screen bundle", async () => {
   for (const forbidden of [
     /Homewood/,
     /Hampton/,
+    /Portofino/,
     /Pensacola/,
     /New Orleans/,
     /Steamboat/,
@@ -148,6 +149,8 @@ test("uses phone-first 5 tabs (Home, Calendar, Food, Map, Reminders) with no che
     "Lafitte's Blacksmith Shop",
     "Botanical Garden & Storyland",
     "Casino Beach",
+    "Opal Beach",
+    "Portofino Island Resort",
     "Shoreline Park",
     "Downtown Palafox Street",
     "Plaza Ferdinand VII",
@@ -196,6 +199,11 @@ test("uses phone-first 5 tabs (Home, Calendar, Food, Map, Reminders) with no che
     assert.ok(data.includes(sec), `missing reminder section ${sec}`);
   }
   assert.doesNotMatch(data, /Flying L|Bandera|Harsh Dave|Honda Accord|\bKaty\b|@gmail\.com/i);
+  assert.match(data, /Portofino Island Resort 5-1002/);
+  assert.match(data, /mp-portofino/);
+  assert.match(data, /5 Portofino Dr/);
+  assert.match(data, /10:00 AM CT/);
+  assert.doesNotMatch(data, /Hampton Inn|mp-hampton|PNSFLHX|King Executive|Gilligan/);
 });
 
 test("keeps all 23 verified Wikimedia Commons photos on disk", async () => {
