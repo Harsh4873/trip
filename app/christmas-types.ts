@@ -37,8 +37,9 @@ export type HotelInfo = {
   code: string;
   address: string;
   phone: string;
-  email: string;
+  email?: string;
   bookingUrl: string;
+  bookingLabel?: string;
   dates: string;
   checkIn: string;
   checkOut: string;
