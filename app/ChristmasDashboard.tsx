@@ -130,8 +130,8 @@ function parseProximity(fromHotel: string): ProximityInfo {
   const s = fromHotel.toLowerCase();
   const hotelTag = s.includes("homewood")
     ? "from Homewood"
-    : s.includes("portofino")
-      ? "from Portofino"
+    : s.includes("hilton")
+      ? "from Hilton"
       : s.includes("base")
         ? "Your hotel"
         : "I-10 route";
@@ -1503,7 +1503,7 @@ export default function ChristmasDashboard({ data }: { data: TripGuideData }) {
                   />
                   {route.returnDest.trim() ? (
                     <a className="btn btn-soft" href={dirUrl(data.hotels[1].address, route.returnDest.trim())} target="_blank" rel="noopener noreferrer">
-                      <Navigation aria-hidden="true" /> Route from Portofino
+                      <Navigation aria-hidden="true" /> Route from Hilton
                     </a>
                   ) : null}
                 </label>
