@@ -28,5 +28,3 @@ npm test
 npm run lint
 npm run build:pages
 ```
-
-See [AGENTS.md](AGENTS.md) for deployment and privacy rules.
