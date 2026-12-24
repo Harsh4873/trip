@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Offline from "./Offline";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
       { url: "/trip/icon-192.png", sizes: "192x192", type: "image/png" },
       { url: "/trip/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: "/trip/apple-touch-icon.png",
+    apple: [{ url: "/trip/apple-touch-icon.png?v=2", sizes: "180x180" }],
   },
   appleWebApp: {
     title: "Trip roadbook",
@@ -57,7 +58,10 @@ export default function RootLayout({
       <head>
         <meta name="robots" content="noindex,nofollow" />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Offline />
+      </body>
     </html>
   );
 }
